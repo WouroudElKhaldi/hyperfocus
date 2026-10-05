@@ -1,8 +1,8 @@
-import { createRoute } from "@hono/zod-openapi";
+import { createRoute, z } from "@hono/zod-openapi";
 import type { StudySession as Row } from "@hyperfocus/db";
-import { CreateStudyInput, StudySession, UpdateStudyInput } from "@hyperfocus/shared";
+import { CreateStudyInput, MarkStudyPartInput, StudyPart, StudySession, UpdateStudyInput } from "@hyperfocus/shared";
 import type { AppDeps } from "../../app.ts";
-import { IdParam, crudRouter, json, pathId, problem } from "../../http/crud.ts";
+import { IdParam, body, crudRouter, json, pathId, problem } from "../../http/crud.ts";
 import { activeMs, compact, httpError } from "../../types.ts";
 import { type Transition, checkEdit, checkLogged, pause, reopen, resume, stop } from "./session.ts";
 
@@ -79,6 +79,24 @@ export function studyRouter({ prisma, events }: AppDeps) {
     const another = cur.endedAt ? !!(await runningOne()) : false;
     return c.json(await apply(cur, reopen(cur, new Date(), another)), 200);
   });
+
+  // Parts marked finished (P3-32): the "By course" view shows them with a check
+  const parts = async () => (await prisma.studyPart.findMany({ orderBy: { doneAt: "asc" } })).map((p) => ({ course: p.course, part: p.part, doneAt: p.doneAt.toISOString() }));
+  app.openapi(
+    createRoute({ method: "get", path: "/api/study-parts", tags: ["Study"], summary: "The course parts they marked finished", responses: { 200: json(z.array(StudyPart), "Finished parts") } }),
+    async (c) => c.json(await parts(), 200),
+  );
+  app.openapi(
+    createRoute({ method: "put", path: "/api/study-parts", tags: ["Study"], summary: "Mark a course part finished, or not finished yet", request: { body: body(MarkStudyPartInput) }, responses: { 200: json(z.array(StudyPart), "Finished parts, after the change"), 400: problem("No part named") } }),
+    async (c) => {
+      const { course, part, done } = c.req.valid("json");
+      if (done) {
+        const there = await prisma.studyPart.findFirst({ where: { course, part } });
+        if (!there) await prisma.studyPart.create({ data: { course, part } });
+      } else await prisma.studyPart.deleteMany({ where: { course, part } });
+      return c.json(await parts(), 200);
+    },
+  );
 
   return app;
 }

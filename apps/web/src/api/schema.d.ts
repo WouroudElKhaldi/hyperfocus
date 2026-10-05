@@ -10037,6 +10037,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/study-parts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The course parts they marked finished */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Finished parts */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            course: string;
+                            /** Format: date-time */
+                            doneAt: string;
+                            part: string;
+                        }[];
+                    };
+                };
+            };
+        };
+        /** Mark a course part finished, or not finished yet */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        course: string;
+                        done: boolean;
+                        part: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Finished parts, after the change */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            course: string;
+                            /** Format: date-time */
+                            doneAt: string;
+                            part: string;
+                        }[];
+                    };
+                };
+                /** @description No part named */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            error: string;
+                            status: number;
+                        };
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/study/{id}": {
         parameters: {
             query?: never;

@@ -717,6 +717,7 @@ model User {
   jobFilters       JobFilter[]
   jobMatches       JobMatch[]
   songs            Song[]
+  studyParts       StudyPart[]
 }
 
 model Session {
@@ -1127,5 +1128,19 @@ model Song {
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, yt])
+  @@index([userId])
+}
+
+/// A course part they marked finished in the study log (P3-32). Matched to sessions by course + part name.
+model StudyPart {
+  id     Int      @id @default(autoincrement())
+  course String
+  part   String
+  doneAt DateTime @default(now())
+
+  userId String @default(dbgenerated("current_setting('hyperfocus.user_id')"))
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, course, part])
   @@index([userId])
 }

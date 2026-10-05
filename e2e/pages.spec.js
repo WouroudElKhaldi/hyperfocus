@@ -512,7 +512,9 @@ test.describe("Goals, Skills, Study and Review keep their data", () => {
     await expect(page.getByText("Session saved 🎉")).toBeVisible();
     await expect(page.getByRole("button", { name: /Start timer/ })).toBeVisible();
     await expect(page.getByPlaceholder("Part (e.g. Part 1: Intro)").first()).toHaveValue("");
-    await expect(page.getByText("E2E notes while studying")).toBeVisible(); // in the log
+    // the log opens by course (P3-32): the session's notes are in the day-by-day view
+    await page.getByRole("tab", { name: /By day/ }).click();
+    await expect(page.getByText("E2E notes while studying")).toBeVisible();
   });
 
   test("Review: a priority becomes a task, then the review is deleted", async ({ page }) => {

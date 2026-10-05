@@ -3,12 +3,14 @@ import { dateLocale } from "../../../i18n/locale.ts";
 import { useTranslation } from "react-i18next";
 import FocusTimer from "../../../components/FocusTimer.tsx";
 import More from "../../../components/More.tsx";
+import { Tabs, useHashTab } from "../../../components/Tabs.tsx";
 import { useNavigate } from "@tanstack/react-router";
 import { api, studyMins, studySecs } from "../../../api.ts";
 import { useApiChange } from "../../../api/hooks.ts";
 import { useToast } from "../../../App.tsx";
 import type { PostIdea, StudySession } from "../../../types.ts";
-import { useStudyChange, useStudySessions } from "../api.ts";
+import { useMarkPart, useStudyChange, useStudyParts, useStudySessions } from "../api.ts";
+import CourseView from "../components/CourseView.tsx";
 
 /** What the course / part / notes fields edit. */
 type StudyFields = { course: string; part: string; notes: string };
@@ -110,21 +112,24 @@ export default function Study() {
     return () => clearTimeout(t);
   }, [form, running?.id]);
 
-  const noCourse = t("study.noCourse");
   const stats = useMemo(() => {
     const today = dayKey(now), week = startOfWeek().getTime();
     let t = 0, w = 0, all = 0;
-    const byCourse: Record<string, number> = {};
     for (const s of done) {
       const m = mins(s);
       all += m;
       if (dayKey(s.startedAt) === today) t += m;
       if (new Date(s.startedAt).getTime() >= week) w += m;
-      const c = s.course || noCourse;
-      byCourse[c] = (byCourse[c] || 0) + m;
     }
-    return { t, w, all, byCourse };
+    return { t, w, all };
   }, [sessions]);
+
+  // the log in two views (P3-32): by course (parts, time, what's finished) or day by day
+  const views = [{ id: "courses", label: t("study.tabCourses"), icon: "📚", hint: t("study.coursesHint") }, { id: "days", label: t("study.tabDays"), icon: "📅", hint: t("study.daysHint") }];
+  const [view, setView] = useHashTab(views, "courses");
+  const finishedParts = useStudyParts().data ?? [];
+  const finished = useMemo(() => new Set(finishedParts.map((p) => `${p.course}\n${p.part}`)), [finishedParts]);
+  const markPart = useMarkPart();
 
   const courses = [...new Set(sessions.map((s) => s.course).filter(Boolean))];
 
@@ -193,7 +198,8 @@ export default function Study() {
       },
     });
   // For older sessions: start a fresh one for the same part
-  const studyAgain = (s: StudySession) => {
+  const studyAgain = (s: Pick<StudySession, "course" | "part">) => {
+    if (running) { window.scrollTo({ top: 0, behavior: "smooth" }); return; } // (one session at a time)
     setForm({ course: s.course, part: s.part, notes: "" });
     window.scrollTo({ top: 0, behavior: "smooth" });
     toast(t("study.tAgain"));
@@ -283,22 +289,15 @@ export default function Study() {
         </More>
       </div>
 
-      {Object.keys(stats.byCourse).length > 0 && (
-        <div className="card plain-more">
-          <More label={t("study.byCourse")}>
-          {Object.entries(stats.byCourse).map(([c, m]) => (
-            <div key={c} style={{ marginBottom: "var(--s-3)" }}>
-              <div className="row" style={{ justifyContent: "space-between" }}><b>{c}</b><span>{fmt(m)}</span></div>
-              <div className="bar"><div style={{ width: `${(m / stats.all) * 100}%` }} /></div>
-            </div>
-          ))}
-          </More>
-        </div>
-      )}
-
       <h2 style={{ marginTop: "var(--s-5)" }}>{t("study.log")}</h2>
-      {days.length === 0 && <div className="empty">{t("study.none")}</div>}
-      {days.map((d) => (
+      <Tabs label={t("study.tabsLabel")} tabs={views} value={view} onChange={setView}>
+      {view === "courses" && (
+        <CourseView sessions={done} finished={finished}
+          onMark={(course, part, isDone) => markPart.mutate({ course, part, done: isDone })}
+          onStudy={(course, part) => studyAgain({ course, part })} />
+      )}
+      {view === "days" && days.length === 0 && <div className="empty">{t("study.none")}</div>}
+      {view === "days" && days.map((d) => (
         <div className="card" key={d.k}>
           <div className="row" style={{ justifyContent: "space-between" }}>
             <h2>{d.label}</h2>
@@ -366,6 +365,7 @@ export default function Study() {
           ))}
         </div>
       ))}
+      </Tabs>
     </>
   );
 }

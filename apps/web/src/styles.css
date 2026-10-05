@@ -215,6 +215,28 @@ button.big { padding: var(--s-2) var(--s-5); font-size: .98rem; border-radius: 1
 .big-num { font-family: var(--font-display); font-size: 1.45rem; font-weight: 700; color: var(--accent-strong); line-height: 1.2; }
 .bar { height: 8px; border-radius: 99px; background: var(--accent-soft); overflow: hidden; }
 .bar > div { height: 100%; background: var(--accent); border-radius: 99px; transition: width .7s cubic-bezier(.2, .7, .2, 1); }
+/* the study log by course (P3-32): one row per part, a big round check for "finished" */
+.course-card .bar { margin-top: var(--s-1); }
+.part-list { list-style: none; margin: var(--s-3) 0 0; padding: 0; display: grid; gap: var(--s-1); }
+.part-list li { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-2); border-radius: 12px; background: var(--accent-soft); }
+.part-list li.done { opacity: .75; }
+.part-list li.done b { text-decoration: line-through; text-decoration-thickness: 1px; }
+.part-list li.general { background: transparent; border: 1px dashed var(--accent-soft); }
+.part-check { flex: none; width: 32px; height: 32px; min-height: 0; padding: 0; border-radius: 50%; border: 2px solid var(--accent); background: transparent; color: #fff; font-weight: 700; display: grid; place-items: center; }
+.part-check.on { background: var(--accent); }
+.part-check.placeholder { border-color: transparent; }
+/* the course list: one short line per course, the whole line opens it */
+.course-tools { margin-bottom: var(--s-2); flex-wrap: nowrap; }
+.course-tools select { width: auto; }
+.course-list { list-style: none; margin: 0 0 var(--s-2); padding: 0; display: grid; gap: 6px; }
+.course-row { width: 100%; display: flex; align-items: center; gap: var(--s-2); text-align: start; padding: var(--s-2) var(--s-3); border-radius: 14px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); font-weight: 400; min-height: 56px; }
+.course-row:hover { border-color: var(--accent); transform: none; }
+.course-main { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.course-main b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.course-go { font-size: 1.4rem; color: var(--muted); line-height: 1; }
+[dir="rtl"] .course-go { transform: scaleX(-1); }
+.bar.thin { display: block; height: 4px; max-width: 220px; }
+.bar.thin > span { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
 .done { text-decoration: line-through; color: var(--muted); }
 .steps { margin: var(--s-2) 0 0 var(--s-0); display: grid; gap: var(--s-1); }
 .steps label { display: flex; gap: var(--s-2); align-items: center; font-size: .92rem; }

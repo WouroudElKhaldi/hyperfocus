@@ -37,7 +37,7 @@ export function Tabs({ label, tabs, value, onChange, children }: { label: string
   };
   const open = tabs.find((t) => t.id === value);
   return (
-    <div className="tabs">
+    <div className="tab-box">
       <div className="tab-row" role="tablist" aria-label={label}>
         {tabs.map((t) => (
           <button key={t.id} id={`tab-${t.id}`} type="button" role="tab" aria-selected={t.id === value} aria-controls={`panel-${t.id}`} tabIndex={t.id === value ? 0 : -1}

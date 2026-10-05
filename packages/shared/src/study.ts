@@ -43,3 +43,11 @@ export const UpdateStudyInput = z.object({
   breakMins: minutes,
 });
 export type UpdateStudyInput = z.input<typeof UpdateStudyInput>;
+
+/** A course part marked finished (P3-32). Sessions belong to it by the same course and part names. */
+export const StudyPart = z.object({ course: z.string(), part: z.string(), doneAt: IsoDateTime });
+export type StudyPart = z.infer<typeof StudyPart>;
+
+/** PUT /api/study-parts: mark a part finished (done: true) or not finished yet (done: false). */
+export const MarkStudyPartInput = z.object({ course: z.string().trim().max(300), part: z.string().trim().min(1, { error: "Which part?" }).max(300), done: z.boolean() });
+export type MarkStudyPartInput = z.input<typeof MarkStudyPartInput>;
