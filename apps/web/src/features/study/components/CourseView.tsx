@@ -108,18 +108,19 @@ function CoursePage({ c, finished, onMark, onStudy, onEdit, onBack, day }: {
   c: Course; finished: Set<string>; onMark: (course: string, part: string, done: boolean) => void; onStudy: (course: string, part: string) => void; onEdit: (s: StudySession) => void; onBack: () => void; day: (ms: number) => string;
 }) {
   const { t } = useTranslation();
-  const [openPart, setOpenPart] = useState<string | null>(null); // whose sessions are shown ("" = the general ones)
-  const clock = (at: string | null) => new Date(at ?? 0).toLocaleTimeString(dateLocale(), { hour: "2-digit", minute: "2-digit" });
-  const toggle = (name: string) => (
-    <button type="button" className="ghost tiny-btn" aria-expanded={openPart === name} onClick={() => setOpenPart(openPart === name ? null : name)}>
-      {openPart === name ? t("study.hideSessions") : t("study.partSessions")}
-    </button>
-  );
-  const sessionsOf = (p: Part) => openPart === p.name && (
+  // every session of a part, always shown (owner: the Edit button must always be there), with its full date and time
+  const full = (at: string) => new Date(at).toLocaleString(dateLocale(), { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  const clock = (at: string) => new Date(at).toLocaleTimeString(dateLocale(), { hour: "2-digit", minute: "2-digit" });
+  const span = (s: StudySession) => {
+    if (!s.endedAt) return full(s.startedAt);
+    const sameDay = new Date(s.startedAt).toDateString() === new Date(s.endedAt).toDateString();
+    return `${full(s.startedAt)} → ${sameDay ? clock(s.endedAt) : full(s.endedAt)}`;
+  };
+  const sessionsOf = (p: Part) => (
     <ul className="part-sessions">
       {[...p.items].sort((a, b) => b.startedAt.localeCompare(a.startedAt)).map((s) => (
         <li key={s.id}>
-          <span className="grow">{day(new Date(s.startedAt).getTime())} · {clock(s.startedAt)} → {clock(s.endedAt)}</span>
+          <span className="grow">{span(s)}</span>
           <span className="chip">{fmt(studyMins(s))}</span>
           <button type="button" className="ghost tiny-btn" onClick={() => onEdit(s)}>✏️ {t("study.edit")}</button>
         </li>
@@ -154,7 +155,6 @@ function CoursePage({ c, finished, onMark, onStudy, onEdit, onBack, day }: {
                 <span className="muted tiny"> · {t("study.sessionsN", { n: p.sessions })} · {day(p.last)}</span>
               </span>
               <span className="chip">{fmt(p.mins)}</span>
-              {toggle(p.name)}
               {!isDone && <button type="button" className="ghost tiny-btn" onClick={() => onStudy(c.key, p.name)}>{t("study.studyPart")}</button>}
               </div>
               {sessionsOf(p)}
@@ -167,7 +167,6 @@ function CoursePage({ c, finished, onMark, onStudy, onEdit, onBack, day }: {
             <span className="part-check placeholder" aria-hidden="true" />
             <span className="grow"><span>{t("study.noPart")}</span><span className="muted tiny"> · {t("study.sessionsN", { n: c.general.sessions })}</span></span>
             <span className="chip">{fmt(c.general.mins)}</span>
-            {toggle("")}
             </div>
             {sessionsOf(c.general)}
           </li>

@@ -53,8 +53,6 @@ export const ar: Strings = {
   },
   study: {
     longWarn: "هذا {{time}} من الدراسة. إن لم يكن صحيحًا، تحقّق من صباحًا/مساءً في الأوقات.",
-    partSessions: "الجلسات",
-    hideSessions: "إخفاء الجلسات",
     day: "اليوم",
     endsNextDay: "ينتهي في اليوم التالي",
     lasts: "وقت الدراسة: {{time}}",

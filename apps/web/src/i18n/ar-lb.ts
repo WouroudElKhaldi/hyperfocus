@@ -53,8 +53,6 @@ export const arLb: Strings = {
   },
   study: {
     longWarn: "هيدا {{time}} درس. إذا مش مزبوط، شيك عالـ AM والـ PM بالأوقات.",
-    partSessions: "الجلسات",
-    hideSessions: "خبّي الجلسات",
     day: "النهار",
     endsNextDay: "بيخلص تاني نهار",
     lasts: "وقت الدرس: {{time}}",
