@@ -52,6 +52,9 @@ export const fr: Strings = {
     todayAt: "Aujourd'hui, {{time}}", tomorrowAt: "Demain, {{time}}", yesterdayAt: "Hier, {{time}}",
   },
   study: {
+    longWarn: "Ça fait {{time}} d'étude. Si ce n'est pas juste, vérifie AM et PM sur les heures.",
+    partSessions: "Sessions",
+    hideSessions: "Masquer les sessions",
     day: "Jour",
     endsNextDay: "Finit le lendemain",
     lasts: "Temps d'étude : {{time}}",

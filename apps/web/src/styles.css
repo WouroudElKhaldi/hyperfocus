@@ -218,7 +218,11 @@ button.big { padding: var(--s-2) var(--s-5); font-size: .98rem; border-radius: 1
 /* the study log by course (P3-32): one row per part, a big round check for "finished" */
 .course-card .bar { margin-top: var(--s-1); }
 .part-list { list-style: none; margin: var(--s-3) 0 0; padding: 0; display: grid; gap: var(--s-1); }
-.part-list li { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-2); border-radius: 12px; background: var(--accent-soft); }
+.part-list li.part-item { padding: var(--s-2); border-radius: 12px; background: var(--accent-soft); }
+.part-line { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; }
+.part-sessions { list-style: none; margin: var(--s-2) 0 0; padding: 0 0 0 40px; display: grid; gap: 4px; }
+.part-sessions li { display: flex; align-items: center; gap: var(--s-2); font-size: .9rem; padding: 4px 0; border-top: 1px solid var(--line); }
+[dir="rtl"] .part-sessions { padding: 0 40px 0 0; }
 .part-list li.done { opacity: .75; }
 .part-list li.done b { text-decoration: line-through; text-decoration-thickness: 1px; }
 .part-list li.general { background: transparent; border: 1px dashed var(--accent-soft); }

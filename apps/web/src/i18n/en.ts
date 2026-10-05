@@ -51,6 +51,9 @@ export const en = {
     todayAt: "Today, {{time}}", tomorrowAt: "Tomorrow, {{time}}", yesterdayAt: "Yesterday, {{time}}",
   },
   study: {
+    longWarn: "That's {{time}} of study. If it isn't right, check AM and PM on the times.",
+    partSessions: "Sessions",
+    hideSessions: "Hide sessions",
     day: "Day",
     endsNextDay: "Ends the next day",
     lasts: "Study time: {{time}}",

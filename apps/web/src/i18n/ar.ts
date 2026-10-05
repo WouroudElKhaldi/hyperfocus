@@ -52,6 +52,9 @@ export const ar: Strings = {
     todayAt: "اليوم، {{time}}", tomorrowAt: "غدًا، {{time}}", yesterdayAt: "أمس، {{time}}",
   },
   study: {
+    longWarn: "هذا {{time}} من الدراسة. إن لم يكن صحيحًا، تحقّق من صباحًا/مساءً في الأوقات.",
+    partSessions: "الجلسات",
+    hideSessions: "إخفاء الجلسات",
     day: "اليوم",
     endsNextDay: "ينتهي في اليوم التالي",
     lasts: "وقت الدراسة: {{time}}",

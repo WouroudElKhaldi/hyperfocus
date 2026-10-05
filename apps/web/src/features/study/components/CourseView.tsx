@@ -7,7 +7,7 @@ import type { StudySession } from "../../../types.ts";
 // The study log by course (P3-32), built for hundreds of courses: a short, searchable list (one line per course,
 // 20 at a time), and one course at a time on its own page with its parts, their time, and which ones are finished.
 
-type Part = { name: string; mins: number; sessions: number; first: number; last: number };
+type Part = { name: string; mins: number; sessions: number; first: number; last: number; items: StudySession[] };
 type Course = { key: string; name: string; mins: number; sessions: number; last: number; parts: Part[]; general: Part | null };
 type Sort = "recent" | "time" | "name";
 
@@ -29,22 +29,25 @@ export function byCourse(sessions: StudySession[], noCourse: string): Course[] {
     const partName = s.part.trim();
     let p = partName ? c.parts.find((x) => x.name === partName) : c.general;
     if (!p) {
-      p = { name: partName, mins: 0, sessions: 0, first: at, last: at };
+      p = { name: partName, mins: 0, sessions: 0, first: at, last: at, items: [] };
       if (partName) c.parts.push(p); else c.general = p;
     }
     p.mins += m; p.sessions++; p.first = Math.min(p.first, at); p.last = Math.max(p.last, at);
+    p.items.push(s);
   }
   const list = [...courses.values()];
   for (const c of list) c.parts.sort((a, b) => a.first - b.first);
   return list;
 }
 
-export default function CourseView({ sessions, finished, onMark, onStudy }: {
+export default function CourseView({ sessions, finished, onMark, onStudy, onEdit }: {
   sessions: StudySession[];
   /** "course\npart" for every part marked finished */
   finished: Set<string>;
   onMark: (course: string, part: string, done: boolean) => void;
   onStudy: (course: string, part: string) => void;
+  /** opens a session in the edit form (P3-34) */
+  onEdit: (s: StudySession) => void;
 }) {
   const { t } = useTranslation();
   const noCourse = t("study.noCourse");
@@ -57,7 +60,7 @@ export default function CourseView({ sessions, finished, onMark, onStudy }: {
   const doneIn = (c: Course) => c.parts.filter((p) => finished.has(`${c.key}\n${p.name}`)).length;
 
   const open = openKey === null ? null : courses.find((c) => c.key === openKey);
-  if (open) return <CoursePage c={open} finished={finished} onMark={onMark} onStudy={onStudy} onBack={() => setOpenKey(null)} day={day} />;
+  if (open) return <CoursePage c={open} finished={finished} onMark={onMark} onStudy={onStudy} onEdit={onEdit} onBack={() => setOpenKey(null)} day={day} />;
   if (!courses.length) return <div className="empty">{t("study.none")}</div>;
 
   const q = query.trim().toLowerCase();
@@ -101,10 +104,28 @@ export default function CourseView({ sessions, finished, onMark, onStudy }: {
 }
 
 /** One course: its total, then each part with its time and a big check for "finished". */
-function CoursePage({ c, finished, onMark, onStudy, onBack, day }: {
-  c: Course; finished: Set<string>; onMark: (course: string, part: string, done: boolean) => void; onStudy: (course: string, part: string) => void; onBack: () => void; day: (ms: number) => string;
+function CoursePage({ c, finished, onMark, onStudy, onEdit, onBack, day }: {
+  c: Course; finished: Set<string>; onMark: (course: string, part: string, done: boolean) => void; onStudy: (course: string, part: string) => void; onEdit: (s: StudySession) => void; onBack: () => void; day: (ms: number) => string;
 }) {
   const { t } = useTranslation();
+  const [openPart, setOpenPart] = useState<string | null>(null); // whose sessions are shown ("" = the general ones)
+  const clock = (at: string | null) => new Date(at ?? 0).toLocaleTimeString(dateLocale(), { hour: "2-digit", minute: "2-digit" });
+  const toggle = (name: string) => (
+    <button type="button" className="ghost tiny-btn" aria-expanded={openPart === name} onClick={() => setOpenPart(openPart === name ? null : name)}>
+      {openPart === name ? t("study.hideSessions") : t("study.partSessions")}
+    </button>
+  );
+  const sessionsOf = (p: Part) => openPart === p.name && (
+    <ul className="part-sessions">
+      {[...p.items].sort((a, b) => b.startedAt.localeCompare(a.startedAt)).map((s) => (
+        <li key={s.id}>
+          <span className="grow">{day(new Date(s.startedAt).getTime())} · {clock(s.startedAt)} → {clock(s.endedAt)}</span>
+          <span className="chip">{fmt(studyMins(s))}</span>
+          <button type="button" className="ghost tiny-btn" onClick={() => onEdit(s)}>✏️ {t("study.edit")}</button>
+        </li>
+      ))}
+    </ul>
+  );
   const done = c.parts.filter((p) => finished.has(`${c.key}\n${p.name}`)).length;
   return (
     <section className="card course-card">
@@ -125,22 +146,30 @@ function CoursePage({ c, finished, onMark, onStudy, onBack, day }: {
           const isDone = finished.has(`${c.key}\n${p.name}`);
           const label = isDone ? t("study.markNotDone", { part: p.name }) : t("study.markDone", { part: p.name });
           return (
-            <li key={p.name} className={isDone ? "done" : ""}>
+            <li key={p.name} className={"part-item" + (isDone ? " done" : "")}>
+              <div className="part-line">
               <button type="button" className={"part-check" + (isDone ? " on" : "")} aria-pressed={isDone} aria-label={label} title={label} onClick={() => onMark(c.key, p.name, !isDone)}>{isDone ? "✓" : ""}</button>
               <span className="grow">
                 <b>{p.name}</b>
                 <span className="muted tiny"> · {t("study.sessionsN", { n: p.sessions })} · {day(p.last)}</span>
               </span>
               <span className="chip">{fmt(p.mins)}</span>
+              {toggle(p.name)}
               {!isDone && <button type="button" className="ghost tiny-btn" onClick={() => onStudy(c.key, p.name)}>{t("study.studyPart")}</button>}
+              </div>
+              {sessionsOf(p)}
             </li>
           );
         })}
         {c.general && (
-          <li className="general">
+          <li className="part-item general">
+            <div className="part-line">
             <span className="part-check placeholder" aria-hidden="true" />
             <span className="grow"><span>{t("study.noPart")}</span><span className="muted tiny"> · {t("study.sessionsN", { n: c.general.sessions })}</span></span>
             <span className="chip">{fmt(c.general.mins)}</span>
+            {toggle("")}
+            </div>
+            {sessionsOf(c.general)}
           </li>
         )}
       </ul>

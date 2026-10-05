@@ -96,6 +96,7 @@ function TimeFields<T extends Times>({ v, set }: { v: T; set: (v: T) => void }) 
         <label className="muted">{t("study.breakMin")}<input type="number" min="0" style={{ width: 90 }} placeholder="0" value={v.breakMins} onChange={(e) => set({ ...v, breakMins: e.target.value })} /></label>
       </div>
       {valid && <p className="muted tiny" style={{ marginBottom: "var(--s-2)" }}>{t("study.lasts", { time: fmt(studyMinutes) })}{r.nextDay ? ` · ${t("study.endsNextDay")}` : ""}</p>}
+      {valid && studyMinutes > 6 * 60 && <p className="break-note" role="alert">{t("study.longWarn", { time: fmt(studyMinutes) })}</p>}
     </>
   );
 }
@@ -324,7 +325,14 @@ export default function Study() {
       {view === "courses" && (
         <CourseView sessions={done} finished={finished}
           onMark={(course, part, isDone) => markPart.mutate({ course, part, done: isDone })}
-          onStudy={(course, part) => studyAgain({ course, part })} />
+          onStudy={(course, part) => studyAgain({ course, part })}
+          onEdit={(s) => {
+            // (P3-34) edit a session from its course: the day view opens on it, in edit mode
+            const v = timesOf(s.startedAt, s.endedAt, Math.round(s.breakMs / 60000) || "");
+            setEditing({ ...s, ...v, orig: v });
+            setView("days");
+            setTimeout(() => document.getElementById(`session-${s.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
+          }} />
       )}
       {view === "days" && days.length === 0 && <div className="empty">{t("study.none")}</div>}
       {view === "days" && days.map((d) => (
@@ -334,7 +342,7 @@ export default function Study() {
             <span className="chip">{fmt(d.items.reduce((a, s) => a + mins(s), 0))}</span>
           </div>
           {d.items.map((s) => (
-            <div className="item" key={s.id}>
+            <div className="item" key={s.id} id={`session-${s.id}`}>
               {editing?.id === s.id ? (
                 <div className="grow">
                   <TimeFields v={editing} set={setEditing} />
