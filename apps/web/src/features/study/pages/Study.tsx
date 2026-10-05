@@ -89,11 +89,11 @@ function TimeFields<T extends Times>({ v, set }: { v: T; set: (v: T) => void }) 
   const studyMinutes = valid ? Math.max(0, Math.round((r.e.getTime() - r.s.getTime()) / 60000) - (Number(v.breakMins) || 0)) : 0;
   return (
     <>
-      <div className="row" style={{ marginBottom: "var(--s-1)" }}>
-        <label className="grow muted">{t("study.day")}<input type="date" value={v.day} onChange={(e) => set({ ...v, day: e.target.value })} /></label>
-        <label className="muted">{t("study.from")}<input type="time" value={v.start} onChange={(e) => set({ ...v, start: e.target.value })} /></label>
-        <label className="muted">{t("study.to")}<input type="time" value={v.end} onChange={(e) => set({ ...v, end: e.target.value })} /></label>
-        <label className="muted">{t("study.breakMin")}<input type="number" min="0" style={{ width: 90 }} placeholder="0" value={v.breakMins} onChange={(e) => set({ ...v, breakMins: e.target.value })} /></label>
+      <div className="time-grid">
+        <label className="field tg-day">{t("study.day")}<input type="date" value={v.day} onChange={(e) => set({ ...v, day: e.target.value })} /></label>
+        <label className="field">{t("study.from")}<input type="time" value={v.start} onChange={(e) => set({ ...v, start: e.target.value })} /></label>
+        <label className="field">{t("study.to")}<input type="time" value={v.end} onChange={(e) => set({ ...v, end: e.target.value })} /></label>
+        <label className="field">{t("study.breakMin")}<input type="number" min="0" inputMode="numeric" placeholder="0" value={v.breakMins} onChange={(e) => set({ ...v, breakMins: e.target.value })} /></label>
       </div>
       {valid && <p className="muted tiny" style={{ marginBottom: "var(--s-2)" }}>{t("study.lasts", { time: fmt(studyMinutes) })}{r.nextDay ? ` · ${t("study.endsNextDay")}` : ""}</p>}
       {valid && studyMinutes > 6 * 60 && <p className="break-note" role="alert">{t("study.longWarn", { time: fmt(studyMinutes) })}</p>}
@@ -105,7 +105,7 @@ function Fields<T extends StudyFields>({ v, set, courses }: { v: T; set: (v: T) 
   const { t } = useTranslation();
   return (
     <>
-      <div className="row">
+      <div className="row study-what">
         <CourseSelect value={v.course} courses={courses} onChange={(course) => set({ ...v, course })} />
         <input className="grow" placeholder={t("study.part")} value={v.part} onChange={(e) => set({ ...v, part: e.target.value })} />
       </div>

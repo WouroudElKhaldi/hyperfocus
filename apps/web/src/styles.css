@@ -230,6 +230,18 @@ button.big { padding: var(--s-2) var(--s-5); font-size: .98rem; border-radius: 1
 .part-check.on { background: var(--accent); }
 .part-check.placeholder { border-color: transparent; }
 /* the course list: one short line per course, the whole line opens it */
+/* a study session's times (P3-36): the label above its box; one line on a computer, Day / From + To / Break on a phone */
+.time-grid { display: grid; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); gap: var(--s-2); margin-bottom: var(--s-1); }
+.time-grid .field { display: grid; gap: 4px; font-size: .85rem; font-weight: 600; color: var(--ink-2); min-width: 0; }
+.time-grid input { width: 100%; min-width: 0; }
+@media (max-width: 640px) {
+  .time-grid { grid-template-columns: 1fr 1fr; }
+  .time-grid .tg-day { grid-column: 1 / -1; }
+  .study-what { flex-direction: column; align-items: stretch; }
+  .study-what > * { width: 100%; }
+  .row.course-tools { flex-wrap: wrap; }
+  .row.course-tools > * { flex: 1 1 100%; }
+}
 .course-tools { margin-bottom: var(--s-2); flex-wrap: nowrap; }
 .course-tools select { width: auto; }
 .course-list { list-style: none; margin: 0 0 var(--s-2); padding: 0; display: grid; gap: 6px; }
