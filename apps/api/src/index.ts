@@ -7,6 +7,7 @@ import { petEarnsXp } from "./modules/pet/xp.ts";
 import { backfillFilter } from "./radar/matcher.ts";
 import { gmailAppPassword, personalMail } from "./modules/emails/mail-provider.ts";
 import { createApp } from "./app.ts";
+import { claimOwnerEmail } from "./owner.ts";
 import { tenancy } from "./tenancy.ts";
 import type { Db } from "./types.ts";
 import { authMailer, createAuth } from "./auth.ts";
@@ -54,6 +55,11 @@ const files = fileStorageFrom({ ...config.fileStorage, dir: config.fileStorage.d
 // the website's own emails (account emails, the daily digest): always the .env Gmail
 const accountMail = authMailer({ mail: appMail, log, dryRun: config.mailDryRun });
 const auth = config.mode === "cloud" ? createAuth({ prisma, config, send: accountMail }) : null;
+// the owner account signs in with the first ADMIN_EMAILS address, not the owner@localhost placeholder
+if (config.mode === "cloud") {
+  const claimed = await claimOwnerEmail(prisma, config.adminEmails);
+  if (claimed) log.info({ email: claimed }, "the owner account now signs in with this email");
+}
 // The key that seals each person's tokens (P5-07): SECRETS_KEYS, or in local mode a key file made once next to the API.
 const secrets = config.secretsKeys ? keyRing(config.secretsKeys) : localKeyRing(fileURLToPath(new URL("../secrets.key", import.meta.url)));
 // AI daily limits on the app's own key (P5-10)

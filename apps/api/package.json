@@ -13,6 +13,7 @@
     "measure:skills": "node --env-file-if-exists=../../.env scripts/measure-skills.ts",
     "bench:typeahead": "node --env-file-if-exists=../../.env scripts/bench-typeahead.ts",
     "taxonomy:import": "node --env-file-if-exists=../../.env scripts/taxonomy.ts import",
+    "owner:password": "node --env-file-if-exists=../../.env scripts/owner.ts",
     "secrets:new-key": "node scripts/secrets.ts new-key",
     "secrets:rotate": "node --env-file-if-exists=../../.env scripts/secrets.ts rotate",
     "typecheck": "tsc --noEmit",
