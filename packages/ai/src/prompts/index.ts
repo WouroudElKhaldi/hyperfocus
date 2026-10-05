@@ -5,4 +5,5 @@ export { analyzeGoal, GOAL_VERDICTS, jobSkills, ORGANIZE_KINDS, organize, skillP
 export { companionReply } from "./companion.ts";
 export { polishEmail } from "./email.ts";
 export { postIdeas, polishDraft, rewritePost } from "./posts.ts";
+export { songTitle } from "./music.ts";
 export { writeReview } from "./review.ts";

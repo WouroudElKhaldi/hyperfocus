@@ -54,6 +54,7 @@ import { settingsRouter } from "./modules/settings/routes.ts";
 import { skillsRouter } from "./modules/skills/routes.ts";
 import { studyRouter } from "./modules/study/routes.ts";
 import { tasksRouter } from "./modules/tasks/routes.ts";
+import { musicRouter } from "./modules/music/routes.ts";
 import { winsRouter } from "./modules/wins/routes.ts";
 import type { EventBus } from "./events.ts";
 import { mayUseRadar, RADAR_ROUTES } from "./radar/access.ts";
@@ -229,6 +230,7 @@ export function createApp(deps: AppDeps) {
   app.route("/", skillsRouter(deps));
   app.route("/", booksRouter(deps));
   app.route("/", calendarRouter(deps));
+  app.route("/", musicRouter(deps));
   app.route("/", winsRouter(deps));
   app.route("/", reviewsRouter(deps));
   app.route("/", postsRouter(deps));

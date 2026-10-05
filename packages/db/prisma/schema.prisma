@@ -716,6 +716,7 @@ model User {
   pushDevices      PushSubscription[]
   jobFilters       JobFilter[]
   jobMatches       JobMatch[]
+  songs            Song[]
 }
 
 model Session {
@@ -1112,4 +1113,19 @@ model JobMatch {
 
   @@unique([filterId, postingId])
   @@index([userId, status])
+}
+
+/// Songs someone added to their music player themselves (a YouTube video they pasted), only theirs.
+model Song {
+  id        Int      @id @default(autoincrement())
+  yt        String // the YouTube video id (11 characters)
+  name      String
+  artist    String   @default("")
+  createdAt DateTime @default(now())
+
+  userId String @default(dbgenerated("current_setting('hyperfocus.user_id')"))
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, yt])
+  @@index([userId])
 }
