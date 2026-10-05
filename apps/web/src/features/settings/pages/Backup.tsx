@@ -94,11 +94,12 @@ export default function Backup() {
       )}
 
       <YourData />
-      {me?.user?.role === "admin" && (
+      {me?.user?.role === "admin" && me.adminPath && (
         <div className="card">
           <div className="row" style={{ justifyContent: "space-between" }}>
             <div><b>{i18next.t("settings.youAreAnAdmin")}</b><div className="muted">{i18next.t("settings.servicesPeopleAndFeature")}</div></div>
-            <Link className="btn" to="/admin">{i18next.t("settings.openTheAdminArea")}</Link>
+            {/* P5-16: the admin dashboard's secret address comes from the API, to admins only */}
+            <a className="btn" href={me.adminPath}>{i18next.t("settings.openTheAdminArea")}</a>
           </div>
         </div>
       )}

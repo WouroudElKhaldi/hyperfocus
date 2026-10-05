@@ -43,6 +43,7 @@ const schema = z.object({
   MAIL_DRY_RUN: flag,
   ADMIN_EMAILS: text,
   OWNER_EMAIL: text,
+  ADMIN_KEY: text,
   SECRETS_KEYS: text,
   VAPID_PUBLIC_KEY: text,
   VAPID_PRIVATE_KEY: text,
@@ -103,6 +104,8 @@ export type ApiConfig = {
   adminEmails: string[];
   /** Cloud mode: the email the owner account (the one that owns everything from before accounts) signs in with. Empty = left as it is. */
   ownerEmail: string;
+  /** P5-16: the admin dashboard's secret address (http://…/<key>). Empty = no admin dashboard. */
+  adminKey: string;
   /** The key ring that seals each person's tokens (P5-07): "id:base64key,…", first one seals. Empty in local mode = a key file. */
   secretsKeys: string;
   /** AI requests a day per person on the app's own key (P5-10); 0 = no limit. Default: 30 in cloud mode, none in local mode. */
@@ -174,6 +177,7 @@ export function parseApiConfig(env: Env): ConfigResult {
       aiDailyLimit: e.AI_DAILY_LIMIT === "" ? (e.APP_MODE === "cloud" ? 30 : 0) : Number(e.AI_DAILY_LIMIT),
       adminEmails: e.ADMIN_EMAILS.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean),
       ownerEmail: e.OWNER_EMAIL.trim().toLowerCase(),
+      adminKey: e.ADMIN_KEY.trim(),
       // in the demo every secret is blanked, so nobody can spend someone else's credits or post as them
       deepseek: { apiKey: demo ? "" : e.DEEPSEEK_API_KEY, url: e.DEEPSEEK_URL || "https://api.deepseek.com/chat/completions", model: e.DEEPSEEK_MODEL || "deepseek-chat" },
       n8nWebhookUrl: demo ? "" : e.N8N_WEBHOOK_URL,

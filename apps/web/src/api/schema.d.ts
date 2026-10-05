@@ -73,6 +73,102 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin-door/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Is this the admin dashboard's address? */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    key: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description It is */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            ok: true;
+                        };
+                    };
+                };
+                /** @description It isn't */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What each person does: tasks, study, posts, thoughts, points, AI use */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Everyone, most recently active first */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UserActivity"][];
+                    };
+                };
+                /** @description Only admins can do this */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            error: string;
+                            status: number;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/flags": {
         parameters: {
             query?: never;
@@ -429,6 +525,54 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["ProviderHealth"];
+                    };
+                };
+                /** @description Only admins can do this */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            error: string;
+                            status: number;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every app-wide setting and where it is changed */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The settings */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SiteSetting"][];
                     };
                 };
                 /** @description Only admins can do this */
@@ -11555,6 +11699,8 @@ export interface components {
             label: string;
         };
         Me: {
+            /** @description The admin dashboard's secret address (ADMIN_KEY), for admins only; null for everyone else or when it isn't set */
+            adminPath: string | null;
             /** @description What works for you: your own credentials, or the app's where it shares them */
             connected: {
                 ai: boolean;
@@ -11725,6 +11871,12 @@ export interface components {
             url: string;
             workMode: string | null;
         };
+        SiteSetting: {
+            group: string;
+            label: string;
+            value: string;
+            where: string;
+        };
         SkillPlan: {
             books: {
                 author: string;
@@ -11784,6 +11936,22 @@ export interface components {
             source: string;
             title: string;
             titles: number;
+        };
+        UserActivity: {
+            aiWeek: number;
+            createdAt: string;
+            email: string;
+            id: string;
+            lastActive: string | null;
+            name: string;
+            notes: number;
+            points: number;
+            posts: number;
+            role: string;
+            studyAll: number;
+            studyWeek: number;
+            tasksAll: number;
+            tasksWeek: number;
         };
     };
     responses: never;

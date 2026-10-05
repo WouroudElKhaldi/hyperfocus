@@ -20,6 +20,9 @@ import type { Health } from "./types.ts";
 
 // The music player loads the first time it is needed, so the app opens fast and stays light (pages: see router.tsx).
 const MusicPlayer = lazy(() => import("./features/music/index.ts"));
+// The admin console (P5-16): a separate app at /<ADMIN_KEY>, loaded only there. The same key shape as router.tsx.
+const AdminApp = lazy(() => import("./features/admin/index.ts"));
+const ADMIN_ADDRESS = /^[A-Za-z0-9_-]{16,}$/;
 
 /** Shows a short message at the bottom of the screen. "err" makes it an error. */
 export type Toast = (msg: string, kind?: "ok" | "err") => void;
@@ -49,6 +52,10 @@ function Brand({ collapsed }: { collapsed: boolean }) {
 // signs in, so it goes straight to the app).
 export default function App() {
   const me = useMe();
+  // the admin dashboard's address (P5-16: /<ADMIN_KEY>/…) opens it, with its own sign-in and none of the app around it
+  // (the address's shape, not the route match: a short unknown address also reaches the key route, then "no such page")
+  const admin = useRouterState({ select: (s) => ADMIN_ADDRESS.test(s.location.pathname.split("/")[1] ?? "") });
+  if (admin) return <Suspense fallback={<div className="empty">Loading…</div>}><AdminApp /></Suspense>;
   if (me.isPending) return <div className="empty" role="status">{i18next.t("misc.loading")}</div>;
   if (me.data?.mode === "cloud" && !me.data.user) {
     // the privacy policy can be read before making an account (P5-12)

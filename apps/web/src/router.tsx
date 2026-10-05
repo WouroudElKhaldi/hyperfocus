@@ -1,11 +1,13 @@
 import i18next from "i18next";
 import {
   Link,
+  Outlet,
   type RouteComponent,
   createRootRoute,
   createRoute,
   createRouter,
   lazyRouteComponent,
+  notFound,
 } from "@tanstack/react-router";
 import App from "./App.tsx";
 
@@ -38,7 +40,13 @@ const Profile = lazyRouteComponent(() => import("./features/profile/pages/Profil
 const Privacy = lazyRouteComponent(() => import("./features/settings/pages/Privacy.tsx")); // P5-12
 const ConnectionsHelp = lazyRouteComponent(() => import("./features/settings/pages/ConnectionsHelp.tsx")); // how to get each key
 const Radar = lazyRouteComponent(() => import("./features/radar/pages/Radar.tsx")); // P6-27: Job Radar
-const Admin = lazyRouteComponent(() => import("./features/admin/pages/Admin.tsx")); // P5-06: admins only
+// the admin dashboard's sections (P5-06; a separate dashboard since P5-16, see features/admin/AdminApp.tsx)
+const AdminOverview = lazyRouteComponent(() => import("./features/admin/pages/Admin.tsx"));
+const AdminPeople = lazyRouteComponent(() => import("./features/admin/pages/Admin.tsx"), "AdminPeople");
+const AdminFlags = lazyRouteComponent(() => import("./features/admin/pages/Admin.tsx"), "AdminFlags");
+const AdminJobs = lazyRouteComponent(() => import("./features/admin/pages/Admin.tsx"), "AdminJobs");
+const AdminActivity = lazyRouteComponent(() => import("./features/admin/pages/Admin.tsx"), "AdminActivity");
+const AdminSettings = lazyRouteComponent(() => import("./features/admin/pages/Admin.tsx"), "AdminSettings");
 const AdminPoints = lazyRouteComponent(() => import("./features/admin/pages/AdminPoints.tsx")); // P3-38: how points work
 // the design system page (P3-02): development only, so it never ships in the built app
 // development pages: in development, and in the browser-test build (pnpm build:e2e sets VITE_DEV_PAGES); never in the app you use
@@ -65,6 +73,20 @@ function NotFound() {
 const root = createRootRoute({ component: App, notFoundComponent: NotFound });
 const page = <P extends string>(path: P, component: RouteComponent) =>
   createRoute({ getParentRoute: () => root, path, component });
+// The admin dashboard (P5-16) at its secret address (ADMIN_KEY): one parent route whose first part must look like a key
+// (16+ letters, digits, - or _), so a short unknown address is still the app's "no such page". Whether the key is right
+// is asked of the API (AdminApp). Its sections are the children.
+const ADMIN_KEY_SHAPE = /^[A-Za-z0-9_-]{16,}$/; // (App.tsx has the same shape)
+const adminRoot = createRoute({
+  getParentRoute: () => root,
+  path: "$adminKey",
+  component: Outlet,
+  // anything else that is one unknown word (/sign-up, /foo …) stays the app's "no such page"
+  beforeLoad: ({ params }) => {
+    if (!ADMIN_KEY_SHAPE.test(params.adminKey)) throw notFound();
+  },
+});
+const adminPage = <P extends string>(path: P, component: RouteComponent) => createRoute({ getParentRoute: () => adminRoot, path, component });
 
 const routes = [
   page("/", Today),
@@ -89,8 +111,15 @@ const routes = [
   page("/chat", Chat),
   page("/pet", Pet),
   page("/profile", Profile),
-  page("/admin", Admin),
-  page("/admin/points", AdminPoints),
+  adminRoot.addChildren([
+    adminPage("/", AdminOverview),
+    adminPage("/people", AdminPeople),
+    adminPage("/activity", AdminActivity),
+    adminPage("/settings", AdminSettings),
+    adminPage("/flags", AdminFlags),
+    adminPage("/jobs", AdminJobs),
+    adminPage("/points", AdminPoints),
+  ]),
   page("/help/connections", ConnectionsHelp),
   page("/privacy", Privacy),
 ] as const;

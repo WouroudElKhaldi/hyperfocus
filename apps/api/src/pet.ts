@@ -41,8 +41,9 @@ const POINTS_BY_NAME: Record<string, number | undefined> = PRIORITY_POINTS;
 export const TASK_DAILY_FULL = 6;
 /** A finished task: its importance, plus 1 for each of its steps done (up to 6): the effort, not just the click. */
 export const taskXp = (priority: string, stepsDone = 0): number => (POINTS_BY_NAME[priority] ?? 3) + Math.min(MAX_STEP_POINTS, Math.max(0, stepsDone) * STEP_POINT);
-// (P3-38, owner: "a bit harder": about a third less than before: goal 50, post 25, win 4, review 10, skill 4, book 15, apply 10)
-export const XP = { step: 2, goal: 35, post: 15, win: 3, review: 7, skill: 3, book: 10, apply: 7 };
+// (P3-38, owner: "a bit harder": about a third less than before: goal 50, post 25, win 4, review 10, skill 4, book 15, apply 10;
+// then the owner set a post to 5 and a goal to 20)
+export const XP = { step: 2, goal: 20, post: 5, win: 3, review: 7, skill: 3, book: 10, apply: 7 };
 /** Study: 1 point per 10 active minutes (from 5 minutes), up to 8 per session, plus 4 for a deep-focus session of 45 minutes or more. */
 export const STUDY = { per10: 1, max: 8, deepAt: 45, deepBonus: 4, minMinutes: 5 };
 export const studyXp = (activeMinutes: number): number =>

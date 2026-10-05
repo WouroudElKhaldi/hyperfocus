@@ -22,6 +22,8 @@ const prismaCli = (args, env, input) =>
 // web push keys for the tests (P5-11), so no key file is made in the project
 export const TEST_VAPID = webpush.generateVAPIDKeys();
 
+export { TEST_ADMIN_KEY } from "./admin-key.js";
+import { TEST_ADMIN_KEY } from "./admin-key.js";
 export const TEST_SECRETS_KEYS = `test:${Buffer.alloc(32, 7).toString("base64")}`;
 
 export const freePort = () =>
@@ -76,6 +78,7 @@ export async function startTestStack({ port, env: extraEnv = {} } = {}) {
     // local mode unless a test asks for cloud: the owner may have APP_MODE=cloud (and their admin email) in .env to try it
     APP_MODE: "local",
     ADMIN_EMAILS: " ",
+    ADMIN_KEY: TEST_ADMIN_KEY, // P5-16: the admin dashboard's secret address in tests
   };
   delete env.DEMO_MODE;
   Object.assign(env, extraEnv); // (the cloud-mode stack for the browser tests, P5-04)

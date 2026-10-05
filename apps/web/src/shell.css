@@ -522,3 +522,4 @@ a.book-title:hover { color: var(--accent-strong); text-decoration: underline; }
   .pet-chip .pc-text b { white-space: nowrap; }
   .tb-right { gap: var(--s-1); }
 }
+

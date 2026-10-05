@@ -1,5 +1,6 @@
 // The owner account (P5-02): in local mode the only person, and the owner of everything that existed before accounts.
 // Made by the 5_owners migration.
+import { timingSafeEqual } from "node:crypto";
 import type { Db } from "./types.ts";
 
 export const OWNER_ID = "owner";
@@ -20,4 +21,11 @@ export async function claimOwnerEmail(prisma: Db, ownerEmail: string): Promise<s
   if (taken) return null;
   await prisma.user.update({ where: { id: OWNER_ID }, data: { email, emailVerified: true, role: "admin" } });
   return email;
+}
+
+/** P5-16: is `key` the admin dashboard's secret (ADMIN_KEY)? Compared in constant time; an unset or short key never matches. */
+export function isAdminKey(secret: string, key: string | undefined): boolean {
+  if (!secret || secret.length < 16 || !key) return false;
+  const a = Buffer.from(secret), b = Buffer.from(key);
+  return a.length === b.length && timingSafeEqual(a, b);
 }

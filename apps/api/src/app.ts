@@ -15,12 +15,12 @@ import { coachRouter } from "./modules/coach/routes.ts";
 import type { MailProvider } from "./modules/emails/mail-provider.ts";
 import type { FileStorage } from "./storage/files.ts";
 import type { Auth } from "./auth.ts";
-import { OWNER_ID } from "./owner.ts";
+import { isAdminKey, OWNER_ID } from "./owner.ts";
 import { asUser } from "./tenancy.ts";
 
 /** What anyone may reach without signing in (cloud mode): health, signing in itself, and the API docs. */
 // (the ingest endpoint is signed instead of signed-in: P6-11)
-const OPEN = /^\/api\/(health$|me$|auth\/|docs\/?$|openapi\.json$|ingest\/jobs$)/;
+const OPEN = /^\/api\/(health$|me$|auth\/|docs\/?$|openapi\.json$|ingest\/jobs$|admin-door\/)/;
 import { emailsRouter } from "./modules/emails/routes.ts";
 import { dataRouter } from "./modules/data/routes.ts";
 import { goalsRouter } from "./modules/goals/routes.ts";
@@ -109,6 +109,7 @@ const Me = z
     onboarded: z.boolean().openapi({ description: "They finished or skipped the welcome guide (P5-05); always true in local mode" }),
     radar: z.boolean().openapi({ description: "Job Radar is open to you (admins while it is tested; everyone once the job-radar flag is on)" }),
     profileReady: z.boolean().openapi({ description: "Their profile says enough for the AI (a name, and what they do or study); the AI waits for it in cloud mode. Always true in local mode" }),
+    adminPath: z.string().nullable().openapi({ description: "The admin dashboard's secret address (ADMIN_KEY), for admins only; null for everyone else or when it isn't set" }),
   })
   .openapi("Me");
 const meRoute = createRoute({
@@ -212,8 +213,23 @@ export function createApp(deps: AppDeps) {
     // the AI waits for a filled-in profile in cloud mode, so the pages can say so before anyone presses an AI button
     const profile = deps.auth && who ? await asUser(who.id, async () => await deps.prisma.profile.findFirst({ select: { name: true, role: true, major: true, studyLevel: true, situation: true } })) : null;
     const ready = !deps.auth || profileReady(profile);
-    return c.json({ mode: deps.auth ? ("cloud" as const) : ("local" as const), user, flags, connected, google: !!deps.auth && !!config.auth.google, onboarded, radar: await mayUseRadar(deps.prisma, who?.role), profileReady: ready }, 200);
+    const adminPath = who?.role === "admin" && config.adminKey ? `/${config.adminKey}` : null;
+    return c.json({ mode: deps.auth ? ("cloud" as const) : ("local" as const), user, flags, connected, google: !!deps.auth && !!config.auth.google, onboarded, radar: await mayUseRadar(deps.prisma, who?.role), profileReady: ready, adminPath }, 200);
   });
+
+  // P5-16: the admin dashboard lives at a secret address (ADMIN_KEY in .env), not /admin. The website never knows the key:
+  // it asks here whether an address is the door. Anyone may ask (before signing in); a wrong key is a plain 404.
+  app.openapi(
+    createRoute({
+      method: "get", path: "/api/admin-door/{key}", tags: ["Admin"], summary: "Is this the admin dashboard's address?",
+      request: { params: z.object({ key: z.string().openapi({ param: { name: "key", in: "path" } }) }) },
+      responses: { 200: { description: "It is", content: { "application/json": { schema: z.object({ ok: z.literal(true) }) } } }, 404: { description: "It isn't" } },
+    }),
+    (c) => {
+      if (!isAdminKey(config.adminKey, c.req.param("key"))) throw httpError(404, "Not found.");
+      return c.json({ ok: true as const }, 200);
+    },
+  );
 
   app.openapi(healthRoute, (c) => c.json({ ok: true, ai: !!config.deepseek.apiKey, n8n: !!config.n8nWebhookUrl, demo: config.demo }, 200));
 

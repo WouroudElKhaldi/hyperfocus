@@ -4,6 +4,7 @@ import { body, json, problem } from "../../http/crud.ts";
 import { defaultHook } from "../../http/validation.ts";
 import { pointRules } from "../../pet.ts";
 import { forgetRadarFlag } from "../../radar/access.ts";
+import { siteSettings, userActivity } from "./insight.ts";
 import { httpError } from "../../types.ts";
 
 // The admin area (P5-06). Two roles: `user` (everyone) and `admin`. Admins see the people who have accounts and can
@@ -44,6 +45,13 @@ const PointRules = z
     perks: z.array(z.object({ id: z.string(), label: z.string(), perk: z.record(z.string(), Num) })),
   })
   .openapi("PointRules");
+const SiteSetting = z.object({ group: z.string(), label: z.string(), value: z.string(), where: z.string() }).openapi("SiteSetting");
+const Activity = z
+  .object({
+    id: z.string(), name: z.string(), email: z.string(), role: z.string(), createdAt: z.string(), lastActive: z.string().nullable(),
+    tasksWeek: z.number(), tasksAll: z.number(), studyWeek: z.number(), studyAll: z.number(), posts: z.number(), notes: z.number(), points: z.number(), aiWeek: z.number(),
+  })
+  .openapi("UserActivity");
 const FlagKey = z.object({ key: z.string().regex(/^[a-z0-9][a-z0-9-]{0,62}$/).openapi({ param: { name: "key", in: "path" }, example: "job-radar" }) });
 const UserId = z.object({ id: z.string().min(1).openapi({ param: { name: "id", in: "path" } }) });
 
@@ -114,6 +122,15 @@ export function adminRouter({ prisma, config }: AppDeps) {
       forgetRadarFlag();
       return c.json(flag(f), 200);
     },
+  );
+  // P5-16: every app-wide setting (secrets only as set / not set), and what each person does
+  app.openapi(
+    createRoute({ method: "get", path: "/api/admin/settings", tags: ["Admin"], summary: "Every app-wide setting and where it is changed", responses: { 200: json(z.array(SiteSetting), "The settings"), 403: ADMIN_ONLY } }),
+    (c) => c.json(siteSettings(config), 200),
+  );
+  app.openapi(
+    createRoute({ method: "get", path: "/api/admin/activity", tags: ["Admin"], summary: "What each person does: tasks, study, posts, thoughts, points, AI use", responses: { 200: json(z.array(Activity), "Everyone, most recently active first"), 403: ADMIN_ONLY } }),
+    async (c) => c.json(await userActivity(prisma), 200),
   );
   return app;
 }

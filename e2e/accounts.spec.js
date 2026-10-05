@@ -2,6 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
+import { TEST_ADMIN_KEY } from "../apps/api/test/support/admin-key.js";
 
 // P5-01 / P5-04: accounts in the browser, in cloud mode (the "cloud" Playwright project and its own test stack).
 // Sign up, confirm by the emailed link, sign out and in, a wrong password, and a forgotten password reset by email.
@@ -42,9 +43,9 @@ test.describe("accounts @cloud", () => {
     await expect(page.locator(".sidebar")).toBeVisible();
     await expect(page.locator("header.topbar")).toContainText("Robin Example");
 
-    // someone new is not an admin (P5-06): no admin link in Settings, and the admin page says so
-    await page.goto("/admin");
-    await expect(page.getByText("Only admins can open this page.")).toBeVisible();
+    // someone new is not an admin (P5-06): no admin link in Settings, and the admin console (P5-16) says so
+    await page.goto(`/${TEST_ADMIN_KEY}`);
+    await expect(page.getByRole("heading", { name: "Admins only" })).toBeVisible();
 
     // sign out from Settings
     // the owner's AI key isn't shared (the default): no shared-key line, the AI asks for your own key
