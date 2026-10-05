@@ -52,6 +52,10 @@ export const ar: Strings = {
     todayAt: "اليوم، {{time}}", tomorrowAt: "غدًا، {{time}}", yesterdayAt: "أمس، {{time}}",
   },
   study: {
+    sortMost: "الأكثر وقتًا",
+    sortLeast: "الأقل وقتًا",
+    sortNewest: "الأحدث أولًا",
+    sortOldest: "الأقدم أولًا",
     longWarn: "هذا {{time}} من الدراسة. إن لم يكن صحيحًا، تحقّق من صباحًا/مساءً في الأوقات.",
     day: "اليوم",
     endsNextDay: "ينتهي في اليوم التالي",

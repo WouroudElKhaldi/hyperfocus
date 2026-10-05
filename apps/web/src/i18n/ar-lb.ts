@@ -52,6 +52,10 @@ export const arLb: Strings = {
     todayAt: "اليوم، {{time}}", tomorrowAt: "بكرا، {{time}}", yesterdayAt: "مبارح، {{time}}",
   },
   study: {
+    sortMost: "أكتر وقت",
+    sortLeast: "أقل وقت",
+    sortNewest: "الأجدد أول",
+    sortOldest: "الأقدم أول",
     longWarn: "هيدا {{time}} درس. إذا مش مزبوط، شيك عالـ AM والـ PM بالأوقات.",
     day: "النهار",
     endsNextDay: "بيخلص تاني نهار",

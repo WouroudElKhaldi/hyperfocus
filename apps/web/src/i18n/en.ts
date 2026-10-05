@@ -51,6 +51,10 @@ export const en = {
     todayAt: "Today, {{time}}", tomorrowAt: "Tomorrow, {{time}}", yesterdayAt: "Yesterday, {{time}}",
   },
   study: {
+    sortMost: "Most time",
+    sortLeast: "Least time",
+    sortNewest: "Newest first",
+    sortOldest: "Oldest first",
     longWarn: "That's {{time}} of study. If it isn't right, check AM and PM on the times.",
     day: "Day",
     endsNextDay: "Ends the next day",

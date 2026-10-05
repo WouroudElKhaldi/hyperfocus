@@ -52,6 +52,10 @@ export const fr: Strings = {
     todayAt: "Aujourd'hui, {{time}}", tomorrowAt: "Demain, {{time}}", yesterdayAt: "Hier, {{time}}",
   },
   study: {
+    sortMost: "Le plus de temps",
+    sortLeast: "Le moins de temps",
+    sortNewest: "Plus récents d'abord",
+    sortOldest: "Plus anciens d'abord",
     longWarn: "Ça fait {{time}} d'étude. Si ce n'est pas juste, vérifie AM et PM sur les heures.",
     day: "Jour",
     endsNextDay: "Finit le lendemain",

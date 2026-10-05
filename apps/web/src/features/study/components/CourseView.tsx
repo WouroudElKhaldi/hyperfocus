@@ -10,6 +10,22 @@ import type { StudySession } from "../../../types.ts";
 type Part = { name: string; mins: number; sessions: number; first: number; last: number; items: StudySession[] };
 type Course = { key: string; name: string; mins: number; sessions: number; last: number; parts: Part[]; general: Part | null };
 type Sort = "recent" | "time" | "name";
+/** How a course's parts and their sessions are ordered (P3-37); remembered in this browser. */
+type Inside = "oldest" | "newest" | "most" | "least";
+const INSIDE_KEY = "study-course-sort";
+const loadInside = (): Inside => {
+  try {
+    const v = localStorage.getItem(INSIDE_KEY);
+    return v === "newest" || v === "most" || v === "least" ? v : "oldest";
+  } catch {
+    return "oldest";
+  }
+};
+/** Orders by time spent or by date, either way. */
+function ordered<T>(list: T[], how: Inside, mins: (x: T) => number, at: (x: T) => number): T[] {
+  const by = { most: (a: T, b: T) => mins(b) - mins(a), least: (a: T, b: T) => mins(a) - mins(b), newest: (a: T, b: T) => at(b) - at(a), oldest: (a: T, b: T) => at(a) - at(b) }[how];
+  return [...list].sort(by);
+}
 
 const PAGE = 20;
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -108,6 +124,8 @@ function CoursePage({ c, finished, onMark, onStudy, onEdit, onBack, day }: {
   c: Course; finished: Set<string>; onMark: (course: string, part: string, done: boolean) => void; onStudy: (course: string, part: string) => void; onEdit: (s: StudySession) => void; onBack: () => void; day: (ms: number) => string;
 }) {
   const { t } = useTranslation();
+  const [inside, setInside] = useState<Inside>(loadInside);
+  const pickInside = (v: Inside) => { setInside(v); try { localStorage.setItem(INSIDE_KEY, v); } catch { /* only not remembered */ } };
   // every session of a part, always shown (owner: the Edit button must always be there), with its full date and time
   const full = (at: string) => new Date(at).toLocaleString(dateLocale(), { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
   const clock = (at: string) => new Date(at).toLocaleTimeString(dateLocale(), { hour: "2-digit", minute: "2-digit" });
@@ -118,7 +136,7 @@ function CoursePage({ c, finished, onMark, onStudy, onEdit, onBack, day }: {
   };
   const sessionsOf = (p: Part) => (
     <ul className="part-sessions">
-      {[...p.items].sort((a, b) => b.startedAt.localeCompare(a.startedAt)).map((s) => (
+      {ordered(p.items, inside, studyMins, (s) => new Date(s.startedAt).getTime()).map((s) => (
         <li key={s.id}>
           <span className="grow">{span(s)}</span>
           <span className="chip">{fmt(studyMins(s))}</span>
@@ -142,8 +160,16 @@ function CoursePage({ c, finished, onMark, onStudy, onEdit, onBack, day }: {
           <div className="bar" aria-hidden="true"><div style={{ width: `${(done / c.parts.length) * 100}%` }} /></div>
         </>
       )}
+      <label className="row course-sort">{t("study.sortBy")}
+        <select value={inside} onChange={(e) => pickInside(e.target.value as Inside)}>
+          <option value="oldest">{t("study.sortOldest")}</option>
+          <option value="newest">{t("study.sortNewest")}</option>
+          <option value="most">{t("study.sortMost")}</option>
+          <option value="least">{t("study.sortLeast")}</option>
+        </select>
+      </label>
       <ul className="part-list">
-        {c.parts.map((p) => {
+        {ordered(c.parts, inside, (p) => p.mins, (p) => (inside === "newest" ? p.last : p.first)).map((p) => {
           const isDone = finished.has(`${c.key}\n${p.name}`);
           const label = isDone ? t("study.markNotDone", { part: p.name }) : t("study.markDone", { part: p.name });
           return (
