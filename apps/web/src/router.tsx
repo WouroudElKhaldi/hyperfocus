@@ -39,6 +39,7 @@ const Privacy = lazyRouteComponent(() => import("./features/settings/pages/Priva
 const ConnectionsHelp = lazyRouteComponent(() => import("./features/settings/pages/ConnectionsHelp.tsx")); // how to get each key
 const Radar = lazyRouteComponent(() => import("./features/radar/pages/Radar.tsx")); // P6-27: Job Radar
 const Admin = lazyRouteComponent(() => import("./features/admin/pages/Admin.tsx")); // P5-06: admins only
+const AdminPoints = lazyRouteComponent(() => import("./features/admin/pages/AdminPoints.tsx")); // P3-38: how points work
 // the design system page (P3-02): development only, so it never ships in the built app
 // development pages: in development, and in the browser-test build (pnpm build:e2e sets VITE_DEV_PAGES); never in the app you use
 const DEV_PAGES = import.meta.env.DEV || import.meta.env["VITE_DEV_PAGES"] === "1";
@@ -89,6 +90,7 @@ const routes = [
   page("/pet", Pet),
   page("/profile", Profile),
   page("/admin", Admin),
+  page("/admin/points", AdminPoints),
   page("/help/connections", ConnectionsHelp),
   page("/privacy", Privacy),
 ] as const;

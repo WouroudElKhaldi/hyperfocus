@@ -38,23 +38,26 @@ export const PRIORITIES = TASK_PRIORITIES;
 export const PRIORITY_POINTS = TASK_PRIORITY_POINTS;
 const POINTS_BY_NAME: Record<string, number | undefined> = PRIORITY_POINTS;
 // After this many finished tasks in one day, each further task is worth 1 point, so a pile of tiny tasks can't be farmed.
-export const TASK_DAILY_FULL = 8;
+export const TASK_DAILY_FULL = 6;
 /** A finished task: its importance, plus 1 for each of its steps done (up to 6): the effort, not just the click. */
 export const taskXp = (priority: string, stepsDone = 0): number => (POINTS_BY_NAME[priority] ?? 3) + Math.min(MAX_STEP_POINTS, Math.max(0, stepsDone) * STEP_POINT);
-export const XP = { step: 2, goal: 50, post: 25, win: 4, review: 10, skill: 4, book: 15, apply: 10 };
-// Study: 2 points per 20 active minutes up to 16 per session, plus 6 for a deep-focus session of 45 minutes or more.
-export const studyXp = (activeMinutes: number): number => (activeMinutes >= 5 ? Math.min(16, Math.max(1, Math.floor(activeMinutes / 10)) * 2) + (activeMinutes >= 45 ? 6 : 0) : 0);
+// (P3-38, owner: "a bit harder": about a third less than before: goal 50, post 25, win 4, review 10, skill 4, book 15, apply 10)
+export const XP = { step: 2, goal: 35, post: 15, win: 3, review: 7, skill: 3, book: 10, apply: 7 };
+/** Study: 1 point per 10 active minutes (from 5 minutes), up to 8 per session, plus 4 for a deep-focus session of 45 minutes or more. */
+export const STUDY = { per10: 1, max: 8, deepAt: 45, deepBonus: 4, minMinutes: 5 };
+export const studyXp = (activeMinutes: number): number =>
+  activeMinutes >= STUDY.minMinutes ? Math.min(STUDY.max, Math.max(1, Math.floor(activeMinutes / 10)) * STUDY.per10) + (activeMinutes >= STUDY.deepAt ? STUDY.deepBonus : 0) : 0;
 // Small points just for adding things (capped per day so adding lots of tiny items can't farm points).
 type CaptureRule = { xp: number; cap: number; label: string };
 export const CAPTURE: Record<string, CaptureRule> = { thought: { xp: 1, cap: 3, label: "Captured a thought" }, task: { xp: 1, cap: 3, label: "Planned a task" } };
 // Daily quests: a bonus for each one, and more for doing all three.
 type QuestId = "tasks" | "study" | "heart";
 export const QUESTS: { id: QuestId; label: string; need: number; bonus: number }[] = [
-  { id: "tasks", label: "Finish 3 tasks", need: 3, bonus: 6 },
-  { id: "study", label: "Study for 30 minutes", need: 30, bonus: 6 },
-  { id: "heart", label: "Move a goal, share a post or log a win", need: 1, bonus: 6 },
+  { id: "tasks", label: "Finish 3 tasks", need: 3, bonus: 4 },
+  { id: "study", label: "Study for 30 minutes", need: 30, bonus: 4 },
+  { id: "heart", label: "Move a goal, share a post or log a win", need: 1, bonus: 4 },
 ];
-export const ALL_QUESTS_BONUS = 10;
+export const ALL_QUESTS_BONUS = 6;
 
 // ---------- personalities ----------
 // Each one changes how the pet talks (the words live in the website) and gives a small XP bonus for one kind of progress.
@@ -376,6 +379,61 @@ export function catalogState() {
     personalities: Object.entries(PERSONALITIES).map(([id, p]) => ({ id, ...p })),
     maxTraits: MAX_TRAITS,
     points: { priority: PRIORITY_POINTS, other: { step: XP.step, goal: XP.goal, post: XP.post, win: XP.win, review: XP.review, skill: XP.skill, book: XP.book }, capture: CAPTURE },
+  };
+}
+
+/**
+ * Gives the points for everything already done that has none yet (P3-38): finished tasks (with their steps and the daily
+ * limit), study sessions, published posts, goals reached, goal steps, finished books, wins and weekly reviews, with today's
+ * rules and the pet's personality bonus. Each row is dated when the thing was done, and keyed like a live award, so it
+ * never counts twice and running it again adds nothing. Runs inside the person's scope (asUser). Returns what it added.
+ */
+export async function recountXp(prisma: Db): Promise<{ added: number; points: number; bySource: Record<string, number> }> {
+  const pet = await prisma.pet.findFirst();
+  if (!pet) return { added: 0, points: 0, bySource: {} };
+  const have = new Set((await prisma.petXp.findMany({ select: { key: true } })).map((r) => r.key));
+  const rows: { key: string; source: string; amount: number; note: string; createdAt: Date }[] = [];
+  const add = (key: string, source: string, amount: number, note: string, at: Date | null) => {
+    if (!at || amount <= 0 || have.has(key)) return;
+    have.add(key);
+    rows.push({ key, source, amount: Math.round(amount * (1 + bonusPct(pet.traits, source) / 100)), note: note.slice(0, 140), createdAt: at });
+  };
+  // tasks, oldest first, so the daily limit counts them in the order they were finished
+  const tasks = await prisma.task.findMany({ where: { done: true, doneAt: { not: null } }, orderBy: { doneAt: "asc" }, include: { steps: { select: { done: true } } } });
+  const perDay: Record<string, number> = {};
+  for (const t of tasks) {
+    const day = localDay(t.doneAt as Date);
+    perDay[day] = (perDay[day] ?? 0) + 1;
+    add(`task:${t.id}`, "task", perDay[day] > TASK_DAILY_FULL ? 1 : taskXp(t.priority, t.steps.filter((s) => s.done).length), `Finished: ${t.title}`, t.doneAt);
+  }
+  for (const s of await prisma.studySession.findMany({ where: { endedAt: { not: null } } })) {
+    const minutes = Math.round(activeMs(s) / 60000);
+    add(`study:${s.id}`, "study", studyXp(minutes), `Studied ${minutes} min${s.course ? `: ${s.course}` : ""}`, s.endedAt);
+  }
+  for (const p of await prisma.post.findMany({ where: { status: "posted" } })) add(`post:${p.id}`, "post", XP.post, "Published a LinkedIn post", p.postedAt ?? p.updatedAt);
+  for (const g of await prisma.goal.findMany({ where: { status: "achieved" } })) add(`goal:${g.id}`, "goal", XP.goal, `Reached a goal: ${(g.refined || g.original).slice(0, 80)}`, g.createdAt);
+  // (a goal step has no date of its own: it takes its goal's)
+  for (const a of await prisma.goalAction.findMany({ where: { done: true }, include: { goal: { select: { createdAt: true } } } })) add(`step:${a.id}`, "step", XP.step, `Goal step done: ${a.text}`, a.goal.createdAt);
+  for (const b of await prisma.book.findMany({ where: { status: "done" } })) add(`book:${b.id}`, "book", XP.book, `Finished a book: ${b.title}`, b.createdAt);
+  for (const w of await prisma.win.findMany()) add(`win:${w.id}`, "win", XP.win, w.text, w.createdAt);
+  for (const r of await prisma.review.findMany()) add(`review:${r.id}`, "review", XP.review, "Did a weekly review", r.createdAt);
+  if (rows.length) await prisma.petXp.createMany({ data: rows });
+  const bySource: Record<string, number> = {};
+  for (const r of rows) bySource[r.source] = (bySource[r.source] ?? 0) + r.amount;
+  return { added: rows.length, points: rows.reduce((n, r) => n + r.amount, 0), bySource };
+}
+
+/** Every rule of the points system, for the admin page (P3-38). The numbers are the ones used above, never copies. */
+export function pointRules() {
+  return {
+    ages: AGES, legendAt: LEGEND_XP,
+    tasks: { priority: PRIORITY_POINTS, stepPoint: STEP_POINT, maxStepPoints: MAX_STEP_POINTS, fullPerDay: TASK_DAILY_FULL },
+    study: STUDY,
+    other: XP,
+    capture: CAPTURE,
+    quests: QUESTS.map(({ id, label, need, bonus }) => ({ id, label, need, bonus })), allQuestsBonus: ALL_QUESTS_BONUS,
+    maxTraitBonusPct: PERK_CAP,
+    perks: Object.entries(PERSONALITIES).map(([id, p]) => ({ id, label: p.label, perk: p.perk })),
   };
 }
 

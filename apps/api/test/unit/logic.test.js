@@ -50,15 +50,16 @@ describe("occurrenceDays (calendar repeats)", () => {
 
 describe("pet XP rules", () => {
   it("task points follow importance", () => {
-    expect([taskXp("low"), taskXp("normal"), taskXp("high"), taskXp("urgent")]).toEqual([1, 3, 6, 10]);
+    expect([taskXp("low"), taskXp("normal"), taskXp("high"), taskXp("urgent")]).toEqual([1, 2, 4, 7]);
     // P3-24: the effort counts: +1 per step done, up to 6
-    expect([taskXp("normal", 2), taskXp("low", 5), taskXp("high", 20), taskXp("urgent", -1)]).toEqual([5, 6, 12, 10]);
+    expect([taskXp("normal", 2), taskXp("low", 5), taskXp("high", 20), taskXp("urgent", -1)]).toEqual([4, 5, 8, 7]);
   });
   it("study points: nothing under 5 minutes, capped, with a bonus for long sessions", () => {
     expect(studyXp(4)).toBe(0);
-    expect(studyXp(10)).toBe(2);
-    expect(studyXp(45)).toBe(8 + 6);
-    expect(studyXp(600)).toBe(16 + 6);
+    expect(studyXp(10)).toBe(1);
+    expect(studyXp(30)).toBe(3);
+    expect(studyXp(45)).toBe(4 + 4);
+    expect(studyXp(600)).toBe(8 + 4);
   });
   it("levels start as an egg and progress stays between 0 and 1", () => {
     expect(levelFor(0)).toMatchObject({ level: 0, legend: false });

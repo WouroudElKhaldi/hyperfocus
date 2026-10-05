@@ -357,6 +357,54 @@ export interface paths {
         };
         trace?: never;
     };
+    "/api/admin/points": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How the companion's points and ages work */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Every rule */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PointRules"];
+                    };
+                };
+                /** @description Only admins can do this */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            error: string;
+                            status: number;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/providers": {
         parameters: {
             query?: never;
@@ -11575,6 +11623,54 @@ export interface components {
             traits?: string[];
         } & {
             [key: string]: unknown;
+        };
+        PointRules: {
+            ages: {
+                age: number;
+                at: number;
+                name: string;
+            }[];
+            allQuestsBonus: number;
+            capture: {
+                [key: string]: {
+                    cap: number;
+                    label: string;
+                    xp: number;
+                };
+            };
+            legendAt: number;
+            maxTraitBonusPct: number;
+            other: {
+                [key: string]: number;
+            };
+            perks: {
+                id: string;
+                label: string;
+                perk: {
+                    [key: string]: number;
+                };
+            }[];
+            quests: {
+                bonus: number;
+                id: string;
+                label: string;
+                need: number;
+            }[];
+            study: {
+                deepAt: number;
+                deepBonus: number;
+                max: number;
+                minMinutes: number;
+                per10: number;
+            };
+            tasks: {
+                fullPerDay: number;
+                maxStepPoints: number;
+                priority: {
+                    [key: string]: number;
+                };
+                stepPoint: number;
+            };
         };
         ProviderHealth: {
             /** @description An AI key is set */

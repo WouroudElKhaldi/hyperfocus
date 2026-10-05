@@ -2,6 +2,7 @@ import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi";
 import type { AppDeps, AppEnv } from "../../app.ts";
 import { body, json, problem } from "../../http/crud.ts";
 import { defaultHook } from "../../http/validation.ts";
+import { pointRules } from "../../pet.ts";
 import { forgetRadarFlag } from "../../radar/access.ts";
 import { httpError } from "../../types.ts";
 
@@ -27,6 +28,22 @@ const Providers = z
     people: z.number().openapi({ description: "How many accounts there are" }),
   })
   .openapi("ProviderHealth");
+/** How the companion's points and ages work (P3-38): every number the app uses, read from pet.ts. */
+const Num = z.number();
+const PointRules = z
+  .object({
+    ages: z.array(z.object({ age: Num, name: z.string(), at: Num })),
+    legendAt: Num,
+    tasks: z.object({ priority: z.record(z.string(), Num), stepPoint: Num, maxStepPoints: Num, fullPerDay: Num }),
+    study: z.object({ per10: Num, max: Num, deepAt: Num, deepBonus: Num, minMinutes: Num }),
+    other: z.record(z.string(), Num),
+    capture: z.record(z.string(), z.object({ xp: Num, cap: Num, label: z.string() })),
+    quests: z.array(z.object({ id: z.string(), label: z.string(), need: Num, bonus: Num })),
+    allQuestsBonus: Num,
+    maxTraitBonusPct: Num,
+    perks: z.array(z.object({ id: z.string(), label: z.string(), perk: z.record(z.string(), Num) })),
+  })
+  .openapi("PointRules");
 const FlagKey = z.object({ key: z.string().regex(/^[a-z0-9][a-z0-9-]{0,62}$/).openapi({ param: { name: "key", in: "path" }, example: "job-radar" }) });
 const UserId = z.object({ id: z.string().min(1).openapi({ param: { name: "id", in: "path" } }) });
 
@@ -43,6 +60,10 @@ export function adminRouter({ prisma, config }: AppDeps) {
     await next();
   });
 
+  app.openapi(
+    createRoute({ method: "get", path: "/api/admin/points", tags: ["Admin"], summary: "How the companion's points and ages work", responses: { 200: json(PointRules, "Every rule"), 403: ADMIN_ONLY } }),
+    (c) => c.json(pointRules(), 200),
+  );
   app.openapi(
     createRoute({ method: "get", path: "/api/admin/providers", tags: ["Admin"], summary: "Which outside services are connected", responses: { 200: json(Providers, "Their state"), 403: ADMIN_ONLY } }),
     async (c) =>

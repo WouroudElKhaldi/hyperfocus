@@ -17,7 +17,7 @@ if (password.length < 8) {
 }
 
 const db = new PrismaClient({ datasourceUrl: config.databaseUrl });
-await claimOwnerEmail(db as unknown as Db, config.adminEmails);
+await claimOwnerEmail(db as unknown as Db, config.ownerEmail);
 const owner = await db.user.findUnique({ where: { id: OWNER_ID }, select: { email: true } });
 if (!owner) {
   console.error("There is no owner account in this database (run the migrations first).");

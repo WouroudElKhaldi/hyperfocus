@@ -51,6 +51,7 @@ export default function Admin() {
     <>
       <h1>{i18next.t("admin.admin")}</h1>
       <p className="sub">{i18next.t("admin.theWholeAppConnected")}</p>
+      <p><Link className="btn" to="/admin/points">Points &amp; levels: how the companion grows →</Link></p>
 
       <div className="card">
         <h2>{i18next.t("admin.services")}</h2>

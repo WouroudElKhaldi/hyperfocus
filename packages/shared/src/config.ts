@@ -42,6 +42,7 @@ const schema = z.object({
   GOOGLE_CLIENT_SECRET: text,
   MAIL_DRY_RUN: flag,
   ADMIN_EMAILS: text,
+  OWNER_EMAIL: text,
   SECRETS_KEYS: text,
   VAPID_PUBLIC_KEY: text,
   VAPID_PRIVATE_KEY: text,
@@ -100,6 +101,8 @@ export type ApiConfig = {
   mailDryRun: boolean;
   /** Cloud mode: the people (by email, lower case) who are always admins (P5-06). Others are made admin from the admin area. */
   adminEmails: string[];
+  /** Cloud mode: the email the owner account (the one that owns everything from before accounts) signs in with. Empty = left as it is. */
+  ownerEmail: string;
   /** The key ring that seals each person's tokens (P5-07): "id:base64key,…", first one seals. Empty in local mode = a key file. */
   secretsKeys: string;
   /** AI requests a day per person on the app's own key (P5-10); 0 = no limit. Default: 30 in cloud mode, none in local mode. */
@@ -170,6 +173,7 @@ export function parseApiConfig(env: Env): ConfigResult {
       linkedinJobs: e.LINKEDIN_JOBS,
       aiDailyLimit: e.AI_DAILY_LIMIT === "" ? (e.APP_MODE === "cloud" ? 30 : 0) : Number(e.AI_DAILY_LIMIT),
       adminEmails: e.ADMIN_EMAILS.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean),
+      ownerEmail: e.OWNER_EMAIL.trim().toLowerCase(),
       // in the demo every secret is blanked, so nobody can spend someone else's credits or post as them
       deepseek: { apiKey: demo ? "" : e.DEEPSEEK_API_KEY, url: e.DEEPSEEK_URL || "https://api.deepseek.com/chat/completions", model: e.DEEPSEEK_MODEL || "deepseek-chat" },
       n8nWebhookUrl: demo ? "" : e.N8N_WEBHOOK_URL,

@@ -7,11 +7,12 @@ export const OWNER_ID = "owner";
 export const OWNER_PLACEHOLDER = "owner@localhost";
 
 /**
- * The owner account takes the first ADMIN_EMAILS address, so the owner signs in with their real email instead of
- * registering again. Only replaces the placeholder, and never an email someone else already signed up with.
+ * The owner account takes OWNER_EMAIL, so the owner signs in with their real email instead of registering again. Only
+ * replaces the placeholder, and never an email someone else already signed up with. (It used to take the first
+ * ADMIN_EMAILS address; that also caught admins who sign up themselves, so it is its own setting now.)
  */
-export async function claimOwnerEmail(prisma: Db, adminEmails: string[]): Promise<string | null> {
-  const email = adminEmails[0];
+export async function claimOwnerEmail(prisma: Db, ownerEmail: string): Promise<string | null> {
+  const email = ownerEmail.trim().toLowerCase();
   if (!email) return null;
   const owner = await prisma.user.findUnique({ where: { id: OWNER_ID }, select: { email: true } });
   if (owner?.email !== OWNER_PLACEHOLDER) return null;

@@ -6,6 +6,7 @@
   "scripts": {
     "bootstrap": "pnpm install && pnpm db:setup && pnpm --filter @hyperfocus/db db:migrate",
     "api:types": "node apps/api/scripts/api-types.mjs",
+    "pet:recount": "pnpm --filter @hyperfocus/api pet:recount",
     "owner:password": "pnpm --filter @hyperfocus/api owner:password",
     "secrets:new-key": "pnpm --filter @hyperfocus/api secrets:new-key",
     "taxonomy:import": "pnpm --filter @hyperfocus/api taxonomy:import",

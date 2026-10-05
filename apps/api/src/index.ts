@@ -55,9 +55,9 @@ const files = fileStorageFrom({ ...config.fileStorage, dir: config.fileStorage.d
 // the website's own emails (account emails, the daily digest): always the .env Gmail
 const accountMail = authMailer({ mail: appMail, log, dryRun: config.mailDryRun });
 const auth = config.mode === "cloud" ? createAuth({ prisma, config, send: accountMail }) : null;
-// the owner account signs in with the first ADMIN_EMAILS address, not the owner@localhost placeholder
+// the owner account signs in with OWNER_EMAIL, not the owner@localhost placeholder
 if (config.mode === "cloud") {
-  const claimed = await claimOwnerEmail(prisma, config.adminEmails);
+  const claimed = await claimOwnerEmail(prisma, config.ownerEmail);
   if (claimed) log.info({ email: claimed }, "the owner account now signs in with this email");
 }
 // The key that seals each person's tokens (P5-07): SECRETS_KEYS, or in local mode a key file made once next to the API.
