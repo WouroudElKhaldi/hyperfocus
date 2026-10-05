@@ -51,6 +51,10 @@ export const en = {
     todayAt: "Today, {{time}}", tomorrowAt: "Tomorrow, {{time}}", yesterdayAt: "Yesterday, {{time}}",
   },
   study: {
+    day: "Day",
+    endsNextDay: "Ends the next day",
+    lasts: "Study time: {{time}}",
+    editRule: "Change the day or the times to fix a mistake. An end time earlier than the start means it ended the next day.",
     searchCourses: "Search your courses…",
     sortBy: "Sort",
     sortRecent: "Recently studied",
@@ -101,7 +105,6 @@ export const en = {
     noCourse: "No course",
     log: "Log",
     none: "No sessions yet. Your first one counts the most.",
-    editRule: "You can add time to a saved session (later end, earlier start, shorter break), but not remove it. Notes, course and part can change freely.",
     save: "Save",
     cancel: "Cancel",
     notCounted: "Not counted as study time",

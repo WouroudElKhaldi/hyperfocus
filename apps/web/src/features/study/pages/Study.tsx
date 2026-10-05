@@ -15,13 +15,25 @@ import CourseView from "../components/CourseView.tsx";
 /** What the course / part / notes fields edit. */
 type StudyFields = { course: string; part: string; notes: string };
 /** A saved session being edited. `orig` holds the times as they were, to send only what changed. */
-type Editing = StudySession & { from: string; to: string; breakMins: number | string; orig: { from: string; to: string; breakMins: number | string } };
+/** A session's times as the form shows them (P3-33): one day, a start and an end time, minutes of break. */
+type Times = { day: string; start: string; end: string; breakMins: number | string };
+type Editing = StudySession & Times & { orig: Times };
 
 const pad = (n: number) => String(n).padStart(2, "0");
-const toLocalInput = (at: string | number | null) => {
-  const d = new Date(at ?? 0);
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const dayOf = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const timeOf = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+/** The form's fields for a session from `from` to `to`. */
+const timesOf = (from: string | number, to: string | number | null, breakMins: number | string = ""): Times => {
+  const a = new Date(from), b = new Date(to ?? from);
+  return { day: dayOf(a), start: timeOf(a), end: timeOf(b), breakMins };
 };
+/** The real start and end: on the chosen day; an end earlier than the start is the next day. */
+const rangeOf = (v: Times) => {
+  const s = new Date(`${v.day}T${v.start}`), e = new Date(`${v.day}T${v.end}`);
+  if (e <= s) e.setDate(e.getDate() + 1);
+  return { s, e, nextDay: e.getDate() !== s.getDate() };
+};
+const sameTimes = (a: Times, b: Times) => a.day === b.day && a.start === b.start && a.end === b.end;
 const mins = studyMins; // study time only, breaks are excluded
 const fmt = (m: number) => (m >= 60 ? `${Math.floor(m / 60)}h ${pad(m % 60)}m` : `${m}m`);
 const clock = (d: string | null) => new Date(d ?? 0).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -69,6 +81,25 @@ function CourseSelect({ value, onChange, courses }: { value: string; onChange: (
   );
 }
 
+/** Day, from, to and break, with the study time it makes (P3-33: no more two full date-and-time fields to keep in step). */
+function TimeFields<T extends Times>({ v, set }: { v: T; set: (v: T) => void }) {
+  const { t } = useTranslation();
+  const r = v.day && v.start && v.end ? rangeOf(v) : null;
+  const valid = r && !Number.isNaN(r.s.getTime()) && !Number.isNaN(r.e.getTime());
+  const studyMinutes = valid ? Math.max(0, Math.round((r.e.getTime() - r.s.getTime()) / 60000) - (Number(v.breakMins) || 0)) : 0;
+  return (
+    <>
+      <div className="row" style={{ marginBottom: "var(--s-1)" }}>
+        <label className="grow muted">{t("study.day")}<input type="date" value={v.day} onChange={(e) => set({ ...v, day: e.target.value })} /></label>
+        <label className="muted">{t("study.from")}<input type="time" value={v.start} onChange={(e) => set({ ...v, start: e.target.value })} /></label>
+        <label className="muted">{t("study.to")}<input type="time" value={v.end} onChange={(e) => set({ ...v, end: e.target.value })} /></label>
+        <label className="muted">{t("study.breakMin")}<input type="number" min="0" style={{ width: 90 }} placeholder="0" value={v.breakMins} onChange={(e) => set({ ...v, breakMins: e.target.value })} /></label>
+      </div>
+      {valid && <p className="muted tiny" style={{ marginBottom: "var(--s-2)" }}>{t("study.lasts", { time: fmt(studyMinutes) })}{r.nextDay ? ` · ${t("study.endsNextDay")}` : ""}</p>}
+    </>
+  );
+}
+
 function Fields<T extends StudyFields>({ v, set, courses }: { v: T; set: (v: T) => void; courses: string[] }) {
   const { t } = useTranslation();
   return (
@@ -89,7 +120,7 @@ export default function Study() {
   const sessions = useStudySessions().data ?? [];
   const [now, setNow] = useState(Date.now());
   const [form, setForm] = useState<StudyFields>({ course: "", part: "", notes: "" });
-  const [manual, setManual] = useState({ course: "", part: "", notes: "", from: toLocalInput(Date.now() - 3600000), to: toLocalInput(Date.now()), breakMins: "" });
+  const [manual, setManual] = useState<StudyFields & Times>({ course: "", part: "", notes: "", ...timesOf(Date.now() - 3600000, Date.now()) });
   const [editing, setEditing] = useState<Editing | null>(null);
   const [ideas, setIdeas] = useState<Record<number, PostIdea[]>>({}); // post ideas per session id
   const [ideasFor, setIdeasFor] = useState<number | null>(null);
@@ -172,7 +203,7 @@ export default function Study() {
   const addManual = () =>
     addChange.mutate({
       course: manual.course, part: manual.part, notes: manual.notes,
-      startedAt: new Date(manual.from).toISOString(), endedAt: new Date(manual.to).toISOString(),
+      startedAt: rangeOf(manual).s.toISOString(), endedAt: rangeOf(manual).e.toISOString(),
       breakMins: Number(manual.breakMins) || 0,
     }, {
       onSuccess: () => {
@@ -184,8 +215,11 @@ export default function Study() {
     if (!editing) return;
     const o = editing.orig;
     const body: StudyFields & { startedAt?: string; endedAt?: string; breakMins?: number } = { course: editing.course, part: editing.part, notes: editing.notes };
-    if (editing.from !== o.from) body.startedAt = new Date(editing.from).toISOString();
-    if (editing.to !== o.to) body.endedAt = new Date(editing.to).toISOString();
+    if (!sameTimes(editing, o)) {
+      const { s, e } = rangeOf(editing);
+      body.startedAt = s.toISOString();
+      body.endedAt = e.toISOString();
+    }
     if (String(editing.breakMins) !== String(o.breakMins)) body.breakMins = Number(editing.breakMins) || 0;
     editChange.mutate({ id: editing.id, body }, { onSuccess: () => setEditing(null) });
   };
@@ -279,11 +313,7 @@ export default function Study() {
       <div className="card plain-more">
         <More label={t("study.forgot")}>
         <p className="muted">{t("study.realTimes")}</p>
-        <div className="row" style={{ marginBottom: "var(--s-2)" }}>
-          <label className="grow muted">{t("study.from")}<input type="datetime-local" value={manual.from} onChange={(e) => setManual({ ...manual, from: e.target.value })} /></label>
-          <label className="grow muted">{t("study.to")}<input type="datetime-local" value={manual.to} onChange={(e) => setManual({ ...manual, to: e.target.value })} /></label>
-          <label className="muted">{t("study.breakMin")}<input type="number" min="0" style={{ width: 90 }} placeholder="0" value={manual.breakMins} onChange={(e) => setManual({ ...manual, breakMins: e.target.value })} /></label>
-        </div>
+        <TimeFields v={manual} set={setManual} />
         <Fields courses={courses} v={manual} set={setManual} />
         <button className="primary" style={{ marginTop: "var(--s-3)" }} onClick={addManual}>{t("study.addSession")}</button>
         </More>
@@ -307,11 +337,7 @@ export default function Study() {
             <div className="item" key={s.id}>
               {editing?.id === s.id ? (
                 <div className="grow">
-                  <div className="row" style={{ marginBottom: "var(--s-2)" }}>
-                    <input type="datetime-local" className="grow" value={editing.from} onChange={(e) => setEditing({ ...editing, from: e.target.value })} />
-                    <input type="datetime-local" className="grow" value={editing.to} onChange={(e) => setEditing({ ...editing, to: e.target.value })} />
-                    <label className="muted">{t("study.breakMin")} <input type="number" min="0" style={{ width: 80 }} value={editing.breakMins} onChange={(e) => setEditing({ ...editing, breakMins: e.target.value })} /></label>
-                  </div>
+                  <TimeFields v={editing} set={setEditing} />
                   <Fields courses={courses} v={editing} set={(v) => setEditing({ ...editing, ...v })} />
                   <p className="muted tiny">{t("study.editRule")}</p>
                   <div className="row" style={{ marginTop: "var(--s-2)" }}>
@@ -347,15 +373,15 @@ export default function Study() {
                     {!running && now - new Date(s.endedAt ?? 0).getTime() > 6 * 3600 * 1000 && (
                       <button className="ghost" onClick={() => studyAgain(s)} title={t("study.againHint")}>{t("study.again")}</button>
                     )}
+                    <button className="ghost" onClick={() => {
+                      const v = timesOf(s.startedAt, s.endedAt, Math.round(s.breakMs / 60000) || "");
+                      setEditing({ ...s, ...v, orig: v });
+                    }}>✏️ {t("study.edit")}</button>
                     <More label={t("study.more")} className="inline">
                     <button className="ghost" disabled={!s.notes.trim()} onClick={() => toPost(s)}>{t("study.toPost")}</button>
                     <button className="ghost" disabled={s.notes.trim().length < 15 || ideaBusy === s.id} onClick={() => getIdeas(s)} title={t("study.ideasHint")}>
                       {ideaBusy === s.id ? t("study.thinking") : t("study.ideas")}
                     </button>
-                    <button className="ghost" onClick={() => {
-                      const v: Editing["orig"] = { from: toLocalInput(s.startedAt), to: toLocalInput(s.endedAt), breakMins: Math.round(s.breakMs / 60000) || "" };
-                      setEditing({ ...s, ...v, orig: v });
-                    }}>{t("study.edit")}</button>
                     <button className="ghost" onClick={() => remove(s)}>{t("study.delete")}</button>
                     </More>
                   </div>

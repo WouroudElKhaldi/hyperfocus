@@ -52,6 +52,10 @@ export const fr: Strings = {
     todayAt: "Aujourd'hui, {{time}}", tomorrowAt: "Demain, {{time}}", yesterdayAt: "Hier, {{time}}",
   },
   study: {
+    day: "Jour",
+    endsNextDay: "Finit le lendemain",
+    lasts: "Temps d'étude : {{time}}",
+    editRule: "Change le jour ou les heures pour corriger une erreur. Une heure de fin plus tôt que le début veut dire que ça a fini le lendemain.",
     searchCourses: "Cherche dans tes cours…",
     sortBy: "Trier",
     sortRecent: "Étudiés récemment",
@@ -102,7 +106,6 @@ export const fr: Strings = {
     noCourse: "Sans cours",
     log: "Historique",
     none: "Pas encore de session. La première compte le plus.",
-    editRule: "Tu peux ajouter du temps à une session enregistrée (fin plus tard, début plus tôt, pause plus courte), mais pas en retirer. Les notes, le cours et la partie peuvent changer librement.",
     save: "Enregistrer",
     cancel: "Annuler",
     notCounted: "Pas compté comme temps d'étude",

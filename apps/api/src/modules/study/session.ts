@@ -13,6 +13,8 @@ export type Change = Partial<Pick<SessionTimes, "endedAt" | "pausedAt" | "breakM
 export type Transition = { change: Change } | { nothing: true } | { refuse: string };
 
 export const CONTINUE_WITHIN_MS = 6 * 3600 * 1000;
+/** The longest session that can be typed in or edited (a timer left running is not limited). */
+export const MAX_SESSION_MS = 24 * 3600 * 1000;
 const NOT_RUNNING = "This session isn't running.";
 
 export const stateOf = (s: SessionTimes): SessionState => (s.endedAt ? "stopped" : s.pausedAt ? "paused" : "running");
@@ -53,22 +55,18 @@ export function reopen(s: SessionTimes, now: Date, anotherIsRunning: boolean): T
 /** Checks a session typed in by hand. Returns the problem, or null when it is fine. */
 export function checkLogged(startedAt: Date, endedAt: Date | null, breakMs: number): string | null {
   if (endedAt && endedAt <= startedAt) return "End time must be after the start time.";
+  // (P3-33) a wrong day typed in the dates makes a session of days: catch it here
+  if (endedAt && endedAt.getTime() - startedAt.getTime() > MAX_SESSION_MS) return "A session can't be longer than 24 hours. Check the dates.";
   if (endedAt && breakMs >= endedAt.getTime() - startedAt.getTime()) return "The break can't be as long as the whole session.";
   return null;
 }
 
 /**
- * Checks an edit of a session against the session as it is. A saved session can be made longer but never shorter
- * (with a minute of slack, because the form only has minutes). Returns the problem, or null.
+ * Checks an edit of a session. Any time can be fixed, shorter too (P3-33, owner: a wrong date must be fixable; it was
+ * "longer only" before). Returns the problem, or null.
  */
 export function checkEdit(cur: SessionTimes, edit: { startedAt?: Date; endedAt?: Date; breakMs?: number }): string | null {
   const s = edit.startedAt ?? cur.startedAt, e = edit.endedAt ?? cur.endedAt, breakMs = edit.breakMs ?? cur.breakMs;
-  const problem = checkLogged(s, e, breakMs);
-  if (problem) return problem;
-  if (cur.endedAt && e) {
-    const before = cur.endedAt.getTime() - cur.startedAt.getTime() - cur.breakMs;
-    const after = e.getTime() - s.getTime() - breakMs;
-    if (after < before - 60000) return "You can add time to a saved session but not remove it. If it was a mistake, delete the session instead.";
-  }
-  return null;
+  if (edit.startedAt === undefined && edit.endedAt === undefined && edit.breakMs === undefined) return null; // only words changed
+  return checkLogged(s, e, breakMs);
 }

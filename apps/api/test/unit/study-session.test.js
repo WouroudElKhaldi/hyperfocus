@@ -49,13 +49,16 @@ describe("checking times", () => {
     expect(checkLogged(at(0), at(30), 30 * 60000)).toBe("The break can't be as long as the whole session.");
   });
 
-  it("an edit can make a saved session longer, never shorter (a minute of slack)", () => {
+  it("an edit can fix any time, shorter too (P3-33), but not past 24 hours", () => {
     const saved = { startedAt: at(0), endedAt: at(60), pausedAt: null, breakMs: 10 * 60000 }; // 50 minutes of study
     expect(checkEdit(saved, { endedAt: at(90) })).toBeNull();
     expect(checkEdit(saved, { breakMs: 0 })).toBeNull();
-    expect(checkEdit(saved, { breakMs: 11 * 60000 })).toBeNull(); // 1 minute shorter: within the slack
-    expect(checkEdit(saved, { endedAt: at(30) })).toMatch(/can add time to a saved session but not remove it/);
+    expect(checkEdit(saved, { endedAt: at(30), breakMs: 0 })).toBeNull(); // shorter: fixing a mistake
+    expect(checkEdit(saved, { startedAt: at(-24 * 60), endedAt: at(-23 * 60) })).toBeNull(); // moved to the day before
+    expect(checkEdit(saved, { startedAt: at(-24 * 60) })).toBe("A session can't be longer than 24 hours. Check the dates.");
     expect(checkEdit(saved, { startedAt: at(70) })).toBe("End time must be after the start time.");
+    const overnight = { startedAt: at(0), endedAt: at(30 * 60), pausedAt: null, breakMs: 0 }; // a timer left running
+    expect(checkEdit(overnight, {})).toBeNull(); // its notes can still change
     expect(checkEdit(running, { breakMs: 999 * 60000 })).toBeNull(); // a running session has no end to compare with yet
   });
 });

@@ -65,10 +65,12 @@ describe("study sessions", () => {
     expect(await e({ startedAt: at(60), endedAt: at(30), breakMins: 30 })).toBe("The break can't be as long as the whole session.");
   });
 
-  it("edits a saved session but never shortens it", async () => {
+  it("edits a saved session: longer, shorter, another day (P3-33), never past 24 hours", async () => {
     const s = await ok(post("/api/study", { startedAt: ago(120), endedAt: ago(60) }));
     expect((await ok(patch(`/api/study/${s.id}`, { notes: "good", endedAt: ago(30) }))).notes).toBe("good");
-    expect((await patch(`/api/study/${s.id}`, { endedAt: ago(100) })).body.error).toMatch(/can add time/);
+    const shorter = ago(100);
+    expect((await ok(patch(`/api/study/${s.id}`, { endedAt: shorter }))).endedAt).toBe(shorter); // shorter
+    expect((await patch(`/api/study/${s.id}`, { startedAt: ago(26 * 60) })).body.error).toMatch(/longer than 24 hours/);
     expect((await patch(`/api/study/${s.id}`, { startedAt: "bad" })).status).toBe(400);
   });
 

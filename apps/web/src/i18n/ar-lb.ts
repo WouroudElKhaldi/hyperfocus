@@ -52,6 +52,10 @@ export const arLb: Strings = {
     todayAt: "اليوم، {{time}}", tomorrowAt: "بكرا، {{time}}", yesterdayAt: "مبارح، {{time}}",
   },
   study: {
+    day: "النهار",
+    endsNextDay: "بيخلص تاني نهار",
+    lasts: "وقت الدرس: {{time}}",
+    editRule: "غيّر النهار أو الأوقات لتصلّح غلطة. إذا وقت النهاية قبل البداية يعني خلصت تاني نهار.",
     searchCourses: "فتّش بموادك…",
     sortBy: "الترتيب",
     sortRecent: "آخر شي درستو",
@@ -102,7 +106,6 @@ export const arLb: Strings = {
     noCourse: "بلا مادة",
     log: "السجل",
     none: "ما في جلسات بعد. أول وحدة هي الأهم.",
-    editRule: "فيك تزيد وقت عجلسة محفوظة (خلّص بعدين، بلّش قبل، استراحة أقصر)، بس ما فيك تنقّص. الملاحظات والمادة والجزء بيتغيّرو متل ما بدك.",
     save: "احفظ",
     cancel: "إلغاء",
     notCounted: "ما بينحسب وقت درس",
