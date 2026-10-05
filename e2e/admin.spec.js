@@ -30,7 +30,7 @@ test("the owner opens the admin console from Settings and switches a feature on"
 });
 
 test("/admin is not the admin console, and a wrong key is just a missing page", async ({ page }) => {
-  for (const path of ["/admin", "/not-the-admin-key-0123456789"]) {
+  for (const path of ["/admin", "/admin/whatever", "/not-the-admin-key-0123456789"]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { name: "This page doesn't exist" })).toBeVisible();
   }
