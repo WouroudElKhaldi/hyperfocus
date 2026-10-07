@@ -82,6 +82,9 @@ function Shell() {
   const [folded, setFolded] = useState<Record<string, boolean>>(() => lsGet("sb-folded", {})); // { Plan: true } means that group is folded
   const [resizing, setResizing] = useState(false);
   const location = useRouterState({ select: (s) => s.location });
+  // the page that is on screen: the address changes on click, but the old page stays until the new one has loaded,
+  // so the page box is keyed on this one (keyed on the address, the old page re-opened once before the new one came)
+  const shownPath = useRouterState({ select: (s) => (s.resolvedLocation ?? s.location).pathname });
   const { t } = useTranslation();
 
   const show = useCallback<Toast>((msg, kind = "ok") => {
@@ -190,8 +193,8 @@ function Shell() {
           {health?.demo && <div className="demo-banner" role="note">{t("shell.demo")}</div>}
           <TopBar collapsed={collapsed} onToggleSidebar={() => setCollapsed((c) => !c)} />
           <main className="main" id="main">
-            <div className="page" key={location.pathname}>
-              <SetupNotice path={location.pathname} />
+            <div className="page" key={shownPath}>
+              <SetupNotice path={shownPath} />
               <Suspense fallback={<div className="empty">{t("shell.loading")}</div>}>
               <Outlet />
               </Suspense>

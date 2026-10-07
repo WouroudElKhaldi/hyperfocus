@@ -128,6 +128,7 @@ const devRoutes = DevUi && PetGallery && SoundCheck ? [page("/dev/ui", DevUi), p
 export const router = createRouter({
   routeTree: root.addChildren([...routes, ...devRoutes]),
   scrollRestoration: false,
+  defaultPreload: "intent", // a page's code starts loading when you point at or focus its link, so it opens at once
 });
 
 declare module "@tanstack/react-router" {
