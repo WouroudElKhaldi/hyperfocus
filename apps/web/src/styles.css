@@ -524,7 +524,7 @@ button.big { padding: var(--s-2) var(--s-5); font-size: .98rem; border-radius: 1
 @keyframes flap-r { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(9deg); } }
 
 /* a new page fades in gently, all at once (it was each block rising in turn: slow and jumpy) */
-.page { animation: page-in .2s ease-out both; }
+.page { animation: page-in .2s ease-out backwards; } /* backwards, not both: a kept end state would trap fixed dialogs inside the page */
 @keyframes page-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {

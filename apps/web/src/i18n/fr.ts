@@ -881,6 +881,12 @@ export const fr: Strings = {
     "s4": "J'ai besoin d'encouragements",
     "s5": "Aide-moi à organiser le reste de ma journée",
     "s6": "Explique-moi quelque chose que j'étudie",
+    "newChatTitle": "Nouvelle discussion",
+    "history": "Historique",
+    "searchChats": "Rechercher une discussion",
+    "noChatsMatch": "Aucune discussion ne correspond.",
+    "deleteThisChat": "Supprimer cette discussion ?",
+    "notSaved": "Non enregistrée",
   },
   radar: {
     "name": "Nom",

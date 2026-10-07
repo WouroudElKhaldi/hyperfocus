@@ -880,6 +880,12 @@ export const en = {
     "s4": "I need some encouragement",
     "s5": "Help me plan the rest of my day",
     "s6": "Explain something I'm studying",
+    "newChatTitle": "New chat",
+    "history": "History",
+    "searchChats": "Search chats",
+    "noChatsMatch": "No chat matches that.",
+    "deleteThisChat": "Delete this chat?",
+    "notSaved": "Not saved",
   },
   radar: {
     "name": "Name",

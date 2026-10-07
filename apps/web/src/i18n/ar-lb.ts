@@ -881,6 +881,12 @@ export const arLb: Strings = {
     "s4": "بحاجة شوية تشجيع",
     "s5": "ساعدني خطّط لباقي نهاري",
     "s6": "اشرحلي شي عم إدرسو",
+    "newChatTitle": "حديث جديد",
+    "history": "السجل",
+    "searchChats": "دوّر عالأحاديث",
+    "noChatsMatch": "ما في حديث متل هيك.",
+    "deleteThisChat": "تمحي هالحديث؟",
+    "notSaved": "مش محفوظ",
   },
   radar: {
     "name": "الاسم",
