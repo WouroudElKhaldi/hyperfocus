@@ -45,6 +45,7 @@ Back up your data with Settings → Backup (a backup is also made automatically 
 powershell -ExecutionPolicy Bypass -File scripts\install-autostart.ps1     # once
 ```
 Then n8n and Hyperfocus start hidden when you log in, and a "Hyperfocus" shortcut on the Desktop opens the website.
+The shortcut restarts the app on the newest code, brings the database up to date, and runs it in local mode: your own data, no sign-in (`pnpm dev` keeps the `.env` `APP_MODE`).
 - `scripts\stop-all.ps1` stops the app (add `-IncludeN8n` to stop n8n too)
 - `scripts\uninstall-autostart.ps1` removes the shortcuts
 - Logs: `logs\`
