@@ -1,6 +1,6 @@
 # Hyperfocus 💜
 
-Personal, local-only app: capture thoughts, manage tasks, turn ideas into LinkedIn posts with DeepSeek.
+A planning, focus and career app for ADHD brains: capture a thought before it disappears, plan the day, follow goals and skills, and turn ideas into LinkedIn posts with AI. It runs on your own computer, or as a site people sign in to (cloud mode).
 
 **Stack:** React (Vite) · Hono · Prisma + PostgreSQL (installed on this computer, no Docker) · DeepSeek API · n8n for LinkedIn posting.
 
