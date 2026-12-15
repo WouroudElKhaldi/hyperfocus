@@ -7,7 +7,8 @@ const WEB_PORT = 5310;
 // the cloud-mode stack (P5-04): its own API and a second preview of the same build
 const CLOUD_API_PORT = 4312;
 const CLOUD_WEB_PORT = 5312;
-const browser = process.env.CI ? {} : { channel: "chrome" };
+// ("chromium" = the full browser, also without a window; the default light one always refuses notifications)
+const browser = { channel: process.env.CI ? "chromium" : "chrome" };
 
 export default defineConfig({
   testDir: "e2e",

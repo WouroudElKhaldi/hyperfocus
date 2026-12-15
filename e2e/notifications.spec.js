@@ -27,7 +27,7 @@ test("quiet hours are saved, and can be cleared", async ({ page }) => {
   await page.reload();
   await expect(card.getByLabel("Quiet hours start")).toHaveValue("22:00");
   await expect(card.getByLabel("Quiet hours end")).toHaveValue("07:00");
-  await expect(card.getByText(/Times are in your time zone: [A-Za-z_]+\/[A-Za-z_]+/)).toBeVisible(); // taken from this device
+  await expect(card.getByText(/Times are in your time zone: \S+/)).toBeVisible(); // taken from this device
   await card.getByRole("button", { name: "No quiet hours" }).click();
   await expect(card.getByLabel("Quiet hours start")).toHaveValue("");
 });

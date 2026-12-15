@@ -435,6 +435,13 @@ test.describe("Calendar and Reminders share their data", () => {
     await expect(page.getByRole("checkbox", { name: "Done: E2E calendar task" })).toBeChecked();
   });
 
+  test("the month arrows never skip a short month", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2027-01-31T12:00:00"));
+    await page.goto("/calendar");
+    await page.getByRole("button", { name: /next/i }).first().click();
+    await expect(page.getByRole("heading", { name: "February 2027" })).toBeVisible();
+  });
+
   test("quick add with AI, then delete the event", async ({ page }) => {
     await page.goto("/calendar");
     await page.getByLabel("Quick add an event in your own words").fill("study friday 3pm");
@@ -445,6 +452,7 @@ test.describe("Calendar and Reminders share their data", () => {
     await expect(page.getByText("Event added")).toBeVisible();
     const event = page.locator(".side-ev").filter({ hasText: "E2E quick event" });
     await expect(event).toBeVisible(); // the side panel jumps to the event's day
+    await expect(page.getByRole("heading", { name: "October 2026" })).toBeVisible(); // and the calendar to its month
     await event.click();
     await page.getByRole("button", { name: "Delete", exact: true }).click();
     await expect(page.getByText("Event deleted")).toBeVisible();

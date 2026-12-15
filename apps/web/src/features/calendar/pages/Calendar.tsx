@@ -158,7 +158,8 @@ export default function Calendar() {
   // ---------- navigation ----------
   const step = (dir: number) => {
     const d = parseDay(anchor);
-    if (view === "month") d.setMonth(d.getMonth() + dir);
+    // (from the 1st: a month after 31 January would be "31 February", which is March)
+    if (view === "month") d.setMonth(d.getMonth() + dir, 1);
     else d.setDate(d.getDate() + dir * (view === "week" ? 7 : 1));
     const next = ymd(d);
     setAnchor(next);
@@ -208,7 +209,7 @@ export default function Calendar() {
         onSuccess: () => {
           setEditor(null);
           toast(editor.id ? i18next.t("cal.updated") : i18next.t("cal.added"));
-          setSelected(form.day);
+          pickDay(form.day); // also turns to its month or week, so the new event is in sight
         },
       },
     );
