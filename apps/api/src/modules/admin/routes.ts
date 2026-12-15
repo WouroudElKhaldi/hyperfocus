@@ -2,7 +2,7 @@ import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi";
 import type { AppDeps, AppEnv } from "../../app.ts";
 import { body, json, problem } from "../../http/crud.ts";
 import { defaultHook } from "../../http/validation.ts";
-import { pointRules } from "../../pet.ts";
+import { pointRules } from "../pet/rules.ts";
 import { forgetRadarFlag } from "../../radar/access.ts";
 import { siteSettings, userActivity } from "./insight.ts";
 import { httpError } from "../../types.ts";
@@ -29,7 +29,7 @@ const Providers = z
     people: z.number().openapi({ description: "How many accounts there are" }),
   })
   .openapi("ProviderHealth");
-/** How the companion's points and ages work (P3-38): every number the app uses, read from pet.ts. */
+/** How the companion's points and ages work (P3-38): every number the app uses, read from pet/rules.ts. */
 const Num = z.number();
 const PointRules = z
   .object({

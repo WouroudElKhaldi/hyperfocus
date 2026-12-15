@@ -3,7 +3,8 @@ import { PetCatalog, PetResponse, PetState } from "@hyperfocus/shared";
 import type { AppDeps, AppEnv } from "../../app.ts";
 import { body, json, problem } from "../../http/crud.ts";
 import { defaultHook } from "../../http/validation.ts";
-import { catalogState, cleanPet, petState } from "../../pet.ts";
+import { catalogState } from "./rules.ts";
+import { cleanPet, petState } from "./state.ts";
 import { httpError } from "../../types.ts";
 
 // The companion pet (P2-19): its state, the catalog of things to unlock, choosing it and changing it. XP comes from

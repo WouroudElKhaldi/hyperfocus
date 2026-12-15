@@ -1,6 +1,6 @@
 import { PrismaClient } from "@hyperfocus/db";
 import { afterAll, beforeAll, expect, inject, it } from "vitest";
-import { award, awardAtLeast } from "../../src/pet.ts";
+import { award, awardAtLeast } from "../../src/modules/pet/points.ts";
 import { asUser, tenancy } from "../../src/tenancy.ts";
 
 // Pet points belong to the person earning them (found while building P5-07): the points code looked them up under the

@@ -2,7 +2,7 @@ import { z } from "zod";
 import { Id, IsoDateTime } from "./primitives.ts";
 
 // The companion pet (P3-03: what the API sends back, documented so the website's generated types are exact).
-// The rules themselves (species, unlocks, XP) live in the API (apps/api/src/pet.ts).
+// The rules themselves (species, unlocks, XP) live in the API (apps/api/src/modules/pet/rules.ts).
 
 const counts = z.record(z.string(), z.number());
 

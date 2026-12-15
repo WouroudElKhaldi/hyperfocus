@@ -1,9 +1,10 @@
 import type { EventBus } from "../../events.ts";
-import { award, awardAtLeast, awardCapture, studyXp, taskXp, XP } from "../../pet.ts";
+import { award, awardAtLeast, awardCapture } from "./points.ts";
+import { studyXp, taskXp, XP } from "./rules.ts";
 import type { Db } from "../../types.ts";
 
 // The companion pet earns XP by listening to what happens elsewhere (P2-04). Each line is exactly the award the route
-// used to give inline; the key makes every achievement count once (see award() in pet.ts).
+// used to give inline; the key makes every achievement count once (see award() in points.ts).
 export function petEarnsXp(events: EventBus, prisma: Db): void {
   events.on("NoteCaptured", ({ noteId }) => awardCapture(prisma, "thought", noteId));
   events.on("TaskCaptured", ({ taskId }) => awardCapture(prisma, "task", taskId));

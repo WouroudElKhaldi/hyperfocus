@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { occurrenceDays } from "../../src/modules/calendar/calendar.ts";
 import { CRISIS_FALLBACK, isCrisis } from "../../src/modules/chat/crisis.ts";
 import { cleanHtml, textOf } from "../../src/modules/emails/html.ts";
-import { levelFor, studyXp, taskXp } from "../../src/pet.ts";
+import { levelFor, studyXp, taskXp } from "../../src/modules/pet/rules.ts";
 import { nextOccurrence } from "../../src/reminders.ts";
 
 // Fast tests of the pure rules behind reminders, the calendar, XP, the crisis check and email cleaning.

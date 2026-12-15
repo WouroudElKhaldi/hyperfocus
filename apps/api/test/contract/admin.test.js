@@ -1,12 +1,14 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { get, put } from "../support/api.js";
+import { get, patch, post, put } from "../support/api.js";
 import { startExtraApi } from "../support/extra-api.js";
+import { TEST_SECRETS_KEYS, TEST_VAPID } from "../support/stack.js";
+import { TEST_ADMIN_KEY } from "../support/admin-key.js";
 import { CLOUD, browser, signUp } from "../support/people.js";
 
 // P5-06: roles. Everyone is a `user`; admins (the owner in local mode, ADMIN_EMAILS or someone an admin promoted in
 // cloud mode) see the admin area: people, feature flags, connected services. Everyone else gets 403 there.
 
-const ADMIN_ROUTES = [["GET", "/api/admin/providers"], ["GET", "/api/admin/users"], ["GET", "/api/admin/flags"], ["PUT", "/api/admin/flags/x", { enabled: true }], ["PATCH", "/api/admin/users/owner", { role: "user" }], ["GET", "/api/admin/job-sources"], ["POST", "/api/admin/job-sources", { kind: "lever", board: "x" }], ["PATCH", "/api/admin/job-sources/1", { enabled: false }], ["GET", "/api/admin/taxonomy/occupations"], ["POST", "/api/admin/taxonomy/occupations", { title: "Nope" }], ["DELETE", "/api/admin/taxonomy/titles/1"]];
+const ADMIN_ROUTES = [["GET", "/api/admin/providers"], ["GET", "/api/admin/users"], ["GET", "/api/admin/flags"], ["GET", "/api/admin/points"], ["GET", "/api/admin/settings"], ["GET", "/api/admin/activity"], ["PUT", "/api/admin/flags/x", { enabled: true }], ["PATCH", "/api/admin/users/owner", { role: "user" }], ["GET", "/api/admin/job-sources"], ["POST", "/api/admin/job-sources", { kind: "lever", board: "x" }], ["PATCH", "/api/admin/job-sources/1", { enabled: false }], ["GET", "/api/admin/taxonomy/occupations"], ["POST", "/api/admin/taxonomy/occupations", { title: "Nope" }], ["DELETE", "/api/admin/taxonomy/titles/1"]];
 
 describe("roles in local mode", () => {
   it("the owner is the admin and sees the admin area", async () => {
@@ -22,6 +24,32 @@ describe("roles in local mode", () => {
     await put("/api/admin/flags/local-flag", { enabled: false });
     expect((await get("/api/me")).body.flags).not.toContain("local-flag");
     expect((await put("/api/admin/flags/Not%20OK", { enabled: true })).status).toBe(400);
+  });
+});
+
+describe("what the admin dashboard shows", () => {
+  it("every app-wide setting, and never a secret: only whether it is set", async () => {
+    const r = await get("/api/admin/settings");
+    expect(r.status).toBe(200);
+    expect(r.body.find((s) => s.label === "Admin dashboard address").value).toBe("set (secret)");
+    expect(r.body.find((s) => s.label === "DeepSeek key (the app's own)").value).toBe("set");
+    const shown = JSON.stringify(r.body);
+    for (const secret of [TEST_ADMIN_KEY, "test-key", TEST_SECRETS_KEYS, TEST_VAPID.privateKey]) expect(shown).not.toContain(secret);
+  });
+
+  it("the companion's point rules, and what each person did", async () => {
+    expect((await get("/api/admin/points")).status).toBe(200);
+    const before = (await get("/api/admin/activity")).body.find((p) => p.id === "owner");
+    const task = (await post("/api/tasks", { title: "counted by the dashboard" })).body;
+    await patch(`/api/tasks/${task.id}`, { done: true });
+    const after = (await get("/api/admin/activity")).body.find((p) => p.id === "owner");
+    expect(after.tasksAll).toBe(before.tasksAll + 1);
+    expect(after.tasksWeek).toBe(before.tasksWeek + 1);
+  });
+
+  it("the secret address: only the exact key opens it, and a wrong one looks like any missing page", async () => {
+    expect((await get(`/api/admin-door/${TEST_ADMIN_KEY}`)).body).toEqual({ ok: true });
+    for (const wrong of ["x", TEST_ADMIN_KEY.slice(0, -1), `${TEST_ADMIN_KEY}x`, TEST_ADMIN_KEY.toUpperCase()]) expect((await get(`/api/admin-door/${wrong}`)).status, wrong).toBe(404);
   });
 });
 

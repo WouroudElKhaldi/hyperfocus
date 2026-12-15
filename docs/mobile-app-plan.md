@@ -207,7 +207,7 @@ Do these first; they make the rest straightforward and keep the website working.
    languages. Web typecheck, lint and e2e tests must still pass after the move.
 2. **Pure business rules out of `apps/api`** into `packages/shared` (or a new `packages/core`), so the API and the
    phone use the same code. Find them by reading the modules; at least:
-   - the companion's points, levels, ages, quests, unlocks, outfits catalogue (`apps/api/src/pet.ts`, `modules/pet/`),
+   - the companion's points, levels, ages, quests, unlocks, outfits catalogue (`apps/api/src/modules/pet/rules.ts`, `modules/pet/`),
    - calendar repeats and exceptions (`modules/calendar/`),
    - study time maths (active minutes, breaks, deep-focus bonus) and course/part rules (`modules/study/`),
    - the weekly review's numbers (`modules/reviews/`),

@@ -1,5 +1,5 @@
 import type { Event } from "@hyperfocus/db";
-import type { Cleaned } from "../../pet.ts";
+import type { Cleaned } from "../pet/state.ts";
 import type { UncheckedJson } from "../../types.ts";
 import { CATEGORIES, DAY_RE, REPEATS, TIME_RE, toMin } from "./calendar.ts";
 

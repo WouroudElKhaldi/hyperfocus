@@ -2,7 +2,8 @@
 // (P3-38: after moving computers the companion started again at 0). Safe to run again: nothing counts twice.
 import { OWNER_OMIT, PrismaClient } from "@hyperfocus/db";
 import { config } from "../src/config.ts";
-import { AGES, levelFor, recountXp } from "../src/pet.ts";
+import { AGES, levelFor } from "../src/modules/pet/rules.ts";
+import { recountXp } from "../src/modules/pet/points.ts";
 import { asUser, tenancy } from "../src/tenancy.ts";
 import type { Db } from "../src/types.ts";
 

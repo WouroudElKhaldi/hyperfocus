@@ -35,6 +35,18 @@ describe("Job Radar filters", () => {
     for (const id of made) await ok(del(`/api/job-filters/${id}`));
   });
 
+  it("a preview estimates how many jobs a week, and checks the filter like saving does", async () => {
+    const p = await ok(post("/api/job-filters/preview", { spec: { workModes: ["remote"] } }));
+    expect(p).toMatchObject({ perWeek: expect.any(Number), examples: expect.any(Array) });
+    expect((await post("/api/job-filters/preview", { spec: { seniority: ["boss"] } })).status).toBe(400);
+  });
+
+  it("the status says how many sources are on and what they found", async () => {
+    const s = await ok(get("/api/radar/status"));
+    expect(s).toMatchObject({ sources: expect.any(Number), trouble: expect.any(Array), postingsThisWeek: expect.any(Number) });
+    expect(s.lastCheckedAt === null || !Number.isNaN(Date.parse(s.lastCheckedAt))).toBe(true);
+  });
+
   it("from a major: needs a real field of study", async () => {
     expect((await post("/api/job-filters/from-preset", { fieldCode: "cip:99.9999" })).status).toBe(404);
     expect((await post("/api/job-filters/from-preset", { fieldCode: "computer science" })).status).toBe(400);

@@ -26,6 +26,10 @@ const calls = [];
 const alias = { get: "GET", post: "POST", put: "PUT", patch: "PATCH", del: "DELETE" };
 for (const [, fn, , p] of tests.matchAll(/\b(get|post|put|patch|del)\(\s*([`"])(\/api[^`"]*)\2/g)) calls.push({ method: alias[fn], path: p });
 for (const [, m, p] of tests.matchAll(/\bapi\(\s*"(\w+)",\s*[`"](\/api[^`"]*)[`"]/g)) calls.push({ method: m, path: p });
+// a signed-in person: ana.json("POST", "/api/…") or ana.call(…)
+for (const [, m, p] of tests.matchAll(/\.(?:json|call)\(\s*"(\w+)",\s*[`"](\/api[^`"]*)[`"]/g)) calls.push({ method: m, path: p });
+// a plain fetch: fetch(`${base}/api/…`, { method: "POST" … })
+for (const [, p, m] of tests.matchAll(/fetch\(`\$\{[^}]+\}(\/api[^`]*)`(?:,\s*\{\s*method:\s*"(\w+)")?/g)) calls.push({ method: m ?? "GET", path: p });
 for (const [, p] of tests.matchAll(/upload\(\s*[`"](\/api[^`"]*)[`"]/g)) calls.push({ method: "POST", path: p });
 
 const norm = (p) => p.replace(/\$\{[^}]+\}/g, "X").split("?")[0];
