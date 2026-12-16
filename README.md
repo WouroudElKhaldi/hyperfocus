@@ -4,6 +4,25 @@ A planning, focus and career app for ADHD brains: capture a thought before it di
 
 **Stack:** React (Vite) · Hono · Prisma + PostgreSQL (installed on this computer, no Docker) · DeepSeek API · n8n for LinkedIn posting.
 
+## Screenshots
+
+All names, orders and numbers here are sample data.
+
+<p align="center">
+  <img src="docs/screenshots/today-laptop.webp" width="74%" alt="Today on a laptop" />
+  <img src="docs/screenshots/today-phone.webp" width="22%" alt="Today on a phone" />
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/calendar-laptop.webp" width="74%" alt="The calendar on a laptop" />
+  <img src="docs/screenshots/calendar-phone.webp" width="22%" alt="The calendar on a phone" />
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/companion-laptop.webp" width="74%" alt="The companion that grows with you on a laptop" />
+  <img src="docs/screenshots/companion-phone.webp" width="22%" alt="The companion that grows with you on a phone" />
+</p>
+
 ## Run
 Needs Node 24+ and pnpm (`npm install -g pnpm`; the repo pins the exact version).
 ```
