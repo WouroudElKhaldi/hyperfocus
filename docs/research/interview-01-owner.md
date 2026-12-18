@@ -1,7 +1,7 @@
 # Interview 1: the owner (2026-10-04)
 
 The first interview of P0-07: the app's owner and first user, who works as a software engineer and uses every page.
-Precise questions, written answers. What we heard, then what it changes in the app (tracked in TASKS.md).
+Precise questions, written answers. What we heard, then what it changes in the app.
 
 ## What we heard
 

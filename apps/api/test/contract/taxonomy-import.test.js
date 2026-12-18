@@ -14,7 +14,7 @@ import { writeTaxonomyFixtures } from "../support/taxonomy-fixture.js";
 
 // P6-04: the taxonomy importer, on small files in each dataset's real format (O*NET text zip, CIP CSV with Excel's
 // ="01" codes, the CIP–SOC Excel sheet, GeoNames, ESCO CSV with quoted line breaks), into a database of its own.
-// Acceptance: re-running changes 0 rows. (The full real import is timed in TASKS.md: 15.6 s for 245,000 rows.)
+// Acceptance: re-running changes 0 rows. (The full real import took 15.6 s for 245,000 rows.)
 
 const DB_DIR = fileURLToPath(new URL("../../../../packages/db/", import.meta.url));
 const url = new URL(inject("databaseUrl"));

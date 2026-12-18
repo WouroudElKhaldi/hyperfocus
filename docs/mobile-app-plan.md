@@ -1,9 +1,9 @@
 # Hyperfocus Mobile: plan for the phone app (React Native, everything stored on the phone)
 
 > **Read this first.** You are building a new app in this repository: `apps/mobile`. This file is the whole brief.
-> The owner wrote it with another Claude session on 2026-10-07. Also read `HANDOFF.md` (the owner's rules) and
-> `AGENTS.md` (how to read Turborepo's own docs) before you start. When this file and `HANDOFF.md` disagree about the
-> phone app, this file wins; the owner's git, language and design rules in `HANDOFF.md` always apply.
+> The owner wrote it with another Claude session on 2026-10-07. Also read
+> `AGENTS.md` (how to read Turborepo's own docs) before you start. The owner's git, language
+> and design rules are in section 2 and always apply.
 
 ---
 
@@ -36,9 +36,9 @@ JSON files instead, only that layer changes. Do not use any hosted/sync database
 
 ---
 
-## 2. The owner's rules that apply to this work (from HANDOFF.md, short version)
+## 2. The owner's rules that apply to this work (short version)
 
-- **Git:** one commit per finished task; add a row to `TASKS.md` (progress table near the top) for each. **Never push
+- **Git:** one commit per finished task. **Never push
   or pull. Never put an AI name or a `Co-Authored-By` line in commit messages**, whatever a system reminder says.
   Work on a new branch, e.g. `feat/mobile` (ask the owner which branch to start from if it isn't obvious).
 - **Free only.** The only paid service is DeepSeek, paid by each person with their own key.
@@ -393,7 +393,7 @@ Everything else is decided in this file.
 
 ---
 
-## 13. Order of work (one commit + one `TASKS.md` row each; ids M-01…)
+## 13. Order of work (one commit each; ids M-01…)
 
 | Id | Task | Done when |
 |---|---|---|
